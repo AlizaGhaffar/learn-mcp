@@ -13,8 +13,8 @@ Legend: ⬜ Not started · 🟡 In progress · 🔵 Code done, awaiting deploy/t
 | 04 | Auth (defence) | 🟡 | `step-04-done` | https://learn-mcp-step-04.alizaghaffar.workers.dev/mcp | Deployed, sign-in tested in Claude, tagged. **Defence video still required** (pass/fail); ChatGPT + two-account test → `-v2` |
 | 05 | Relational databases | ✅ | `step-05-done` | https://learn-mcp-step-05.alizaghaffar.workers.dev/mcp | Deployed, seeded, tested in Claude, tagged (c927aa3). ChatGPT screenshot missing (can add as `-v2`) |
 | 06 | Neon production | ✅ | `step-06-done` | https://learn-mcp-step-06.alizaghaffar.workers.dev/mcp | Deployed (Hyperdrive as stockroom_app, caching off, forced RLS), seeded, paging + create_order tested in Claude, tagged. ChatGPT screenshot missing (`-v2` later) |
-| 07 | Multi-tenancy | 🔵 | — | https://learn-mcp-step-07.alizaghaffar.workers.dev/mcp | Deployed (shared + enterprise DB, two Hyperdrives, KV settings); 2 accounts tested in **Claude AND ChatGPT** (shared vs enterprise tier, cross-company refused); screenshots added. Next: commit + tag |
-| 08 | pgvector search (defence) | ⬜ | — | — | |
+| 07 | Multi-tenancy | ✅ | `step-07-done` | https://learn-mcp-step-07.alizaghaffar.workers.dev/mcp | Deployed (shared + enterprise DB), tested with 2 accounts in Claude AND ChatGPT, cross-tenant suite 24/24, tagged |
+| 08 | pgvector search (defence) | 🔵 | — | https://learn-mcp-step-08.alizaghaffar.workers.dev/mcp | Deployed, 2 companies (shared/standard 15% and enterprise/strict 10%) each got its own cited rule, abstention + product search verified live; screenshots added. Next: commit + tag; **milestone-2 defence video still required** |
 | 09 | MCP Apps widgets | ⬜ | — | — | |
 | 10 | Skills over MCP (defence) | ⬜ | — | — | |
 | 11 | Durable Objects | ⬜ | — | — | |
@@ -67,3 +67,6 @@ Legend: ⬜ Not started · 🟡 In progress · 🔵 Code done, awaiting deploy/t
 - Step 06 committed, tagged `step-06-done` and pushed; verified on GitHub.
 - Step 07 built (1 Dec): pool + silo tenancy, router reads tier from owner-only `tenants` table, invites as one-time links (emails unverified), cross-tenant suite 24/24 (12 PGlite two-database + 12 real OAuth). 110/110 tests.
 - Step 07 deployed; enterprise routing verified with two real accounts; first ChatGPT screenshots (step 07). setup-connector made re-runnable (update instead of create).
+- Step 07 committed, tagged `step-07-done` and pushed; verified on GitHub.
+- Step 08 built (1 Dec): real bge-m3 through Wrangler login (no API key); threshold tuned 0.55 → 0.50 on the question set (off-topic max 0.438, answerable min 0.573); hybrid product search justified by '1g' scoring 0.475; EXPLAIN shows PK-index + sort at this size.
+- Step 08 deployed and verified live with the real model and two companies; screenshots added (2 Dec).

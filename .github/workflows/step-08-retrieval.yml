@@ -1,0 +1,31 @@
+# CI for step 08: the tests and the retrieval question set, on every push that
+# touches the step. Uses the deterministic test embedder, so it needs no secrets
+# and no network beyond npm. It FAILS if retrieval drops below evals/baseline.json.
+name: step-08 retrieval
+
+on:
+  push:
+    paths: ["step-08-semantic-search-pgvector/**", ".github/workflows/step-08-retrieval.yml"]
+  pull_request:
+    paths: ["step-08-semantic-search-pgvector/**"]
+
+permissions:
+  contents: read
+
+jobs:
+  test-and-eval:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: step-08-semantic-search-pgvector
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: step-08-semantic-search-pgvector/package-lock.json
+      - run: npm ci
+      - run: npx tsc
+      - run: npx vitest run --project db
+      - run: npm run eval:retrieval -- --ci
