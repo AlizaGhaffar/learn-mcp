@@ -1,0 +1,241 @@
+import { env } from "cloudflare:workers";
+import { McpServer, ResourceNotFoundError, ResourceTemplate } from "@modelcontextprotocol/server";
+import { z } from "zod";
+import { NoteSchema, NoteSummarySchema, TagSchema, createNote, deleteNote, getNote, listNotes } from "./notes";
+
+export interface ServerHooks {
+  /** Called after a note is created or deleted, so clients can refresh the resource list. */
+  onNotesChanged: () => void;
+}
+
+/**
+ * Builds a brand-new MCP server for ONE request (see step 01's NOTES for why).
+ * Notes are read from and written to Workers KV (env.NOTES), so every copy of
+ * the Worker, anywhere in the world, sees the same notes.
+ *
+ * The same notes are reachable three ways, each controlled by someone else:
+ * - tools (the MODEL decides to call them),
+ * - resources note://{id} (the USER or app decides to attach them),
+ * - the summarize_notes prompt (the USER picks it from a menu).
+ */
+export function createServer(hooks: ServerHooks): McpServer {
+  const server = new McpServer({ name: "learn-mcp-step-03", version: "1.0.0" });
+  const kv = env.NOTES;
+
+  const NoteId = z.uuid().describe("The note's id, exactly as returned by list_notes or create_note");
+  const Account = z
+    .string()
+    .trim()
+    .min(1)
+    .max(80)
+    .describe('The customer company, e.g. "Karachi Foods"');
+
+  server.registerTool(
+    "list_notes",
+    {
+      title: "List account notes",
+      description:
+        "Lists the sales rep's account notes, newest first, with title, account, tags and date (not the full text). " +
+        "Use it to browse notes, to find a note's id before get_note or delete_note, or to see what is recorded for one customer account. " +
+        "Filter by account (customer company name) or by tag.",
+      inputSchema: z.object({
+        account: Account.optional().describe('Only notes for this customer account, e.g. "Karachi Foods" (case-insensitive)'),
+        tag: TagSchema.optional().describe('Only notes with this tag, e.g. "pricing"'),
+        limit: z.number().int().min(1).max(50).default(20).describe("How many notes to return (1 to 50, default 20)"),
+      }),
+      outputSchema: z.object({ notes: z.array(NoteSummarySchema), total: z.number(), returned: z.number() }),
+      annotations: { readOnlyHint: true, openWorldHint: false },
+    },
+    async ({ account, tag, limit }) => {
+      const { notes, total } = await listNotes(kv, { account, tag, limit });
+      const text =
+        notes.length === 0
+          ? "No notes match. Use create_note to record one."
+          : `Showing ${notes.length} of ${total} note(s):\n` +
+            notes
+              .map((n) => `- ${n.title}${n.account ? ` [${n.account}]` : ""} (${n.createdAt.slice(0, 10)}) id=${n.id}`)
+              .join("\n");
+      return {
+        content: [{ type: "text", text }],
+        structuredContent: { notes, total, returned: notes.length },
+      };
+    },
+  );
+
+  server.registerTool(
+    "get_note",
+    {
+      title: "Read one note",
+      description:
+        "Returns the full text of one account note by its id. Use after list_notes when the user wants the details of a specific note.",
+      inputSchema: z.object({ id: NoteId }),
+      outputSchema: NoteSchema,
+      annotations: { readOnlyHint: true, openWorldHint: false },
+    },
+    async ({ id }) => {
+      const note = await getNote(kv, id);
+      if (!note) return notFound(id);
+      return {
+        content: [{ type: "text", text: `${note.title}${note.account ? ` [${note.account}]` : ""}\n\n${note.body}` }],
+        structuredContent: note,
+      };
+    },
+  );
+
+  server.registerTool(
+    "create_note",
+    {
+      title: "Create an account note",
+      description:
+        "Saves a new note about a customer account, such as a call summary, a promise made or a follow-up to remember. " +
+        "Use when the user asks to note, record, log or remember something. Returns the new note with its id.",
+      inputSchema: z.object({
+        title: z.string().trim().min(1).max(100).describe('A short headline, e.g. "Wants price list by Friday"'),
+        body: z.string().trim().min(1).max(2000).describe("The full note text (up to 2,000 characters)"),
+        account: Account.optional(),
+        tags: z.array(TagSchema).max(5).optional().describe("Up to 5 short lowercase tags"),
+      }),
+      outputSchema: NoteSchema,
+      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
+    },
+    async (input) => {
+      const note = await createNote(kv, input);
+      hooks.onNotesChanged();
+      return {
+        content: [{ type: "text", text: `Saved note "${note.title}" (id=${note.id}).` }],
+        structuredContent: note,
+      };
+    },
+  );
+
+  server.registerTool(
+    "delete_note",
+    {
+      title: "Delete a note",
+      description:
+        "Permanently deletes one account note by its id. This cannot be undone. " +
+        "Only use when the user clearly asks to delete or remove a specific note; find its id with list_notes first.",
+      inputSchema: z.object({ id: NoteId }),
+      outputSchema: z.object({ id: z.string(), deleted: z.boolean() }),
+      // destructiveHint tells the host to ask the user before running this.
+      annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: false },
+    },
+    async ({ id }) => {
+      const deleted = await deleteNote(kv, id);
+      if (!deleted) return notFound(id);
+      hooks.onNotesChanged();
+      return {
+        content: [{ type: "text", text: `Deleted note ${id}.` }],
+        structuredContent: { id, deleted: true },
+      };
+    },
+  );
+
+  registerNoteResources(server, kv);
+  registerSummarizePrompt(server);
+
+  return server;
+}
+
+/**
+ * Each note is also a RESOURCE at note://{id}. A user (or the app) can attach
+ * one to the conversation on purpose, instead of hoping the model calls a tool.
+ */
+function registerNoteResources(server: McpServer, kv: KVNamespace) {
+  server.registerResource(
+    "note",
+    new ResourceTemplate("note://{id}", {
+      // resources/list: the newest 50 notes. Small enough for a picker.
+      list: async () => {
+        const { notes } = await listNotes(kv, { limit: 50 });
+        return {
+          resources: notes.map((n) => ({
+            uri: `note://${n.id}`,
+            name: n.id,
+            title: n.account ? `${n.title} [${n.account}]` : n.title,
+            description: `Account note from ${n.createdAt.slice(0, 10)}${n.tags.length ? `, tags: ${n.tags.join(", ")}` : ""}`,
+            mimeType: "text/markdown",
+          })),
+        };
+      },
+    }),
+    {
+      title: "Account note",
+      description: "One sales account note, as markdown. Attach it to give the conversation that note's full text.",
+      mimeType: "text/markdown",
+    },
+    async (uri, variables) => {
+      const id = String(variables.id ?? "");
+      // Validate the id from the URI the same way the tools do: only real
+      // note ids reach KV, never a crafted key.
+      const note = z.uuid().safeParse(id).success ? await getNote(kv, id) : null;
+      if (!note) throw new ResourceNotFoundError(uri.href, `No note at ${uri.href}. Use list_notes or resources/list to find note URIs.`);
+      return {
+        contents: [{ uri: uri.href, mimeType: "text/markdown", text: noteMarkdown(note) }],
+      };
+    },
+  );
+}
+
+function noteMarkdown(n: { title: string; body: string; account: string | null; tags: string[]; createdAt: string }) {
+  return [
+    `# ${n.title}`,
+    "",
+    `- **Account:** ${n.account ?? "(none)"}`,
+    `- **Date:** ${n.createdAt.slice(0, 10)}`,
+    `- **Tags:** ${n.tags.length ? n.tags.join(", ") : "(none)"}`,
+    "",
+    n.body,
+  ].join("\n");
+}
+
+/**
+ * A PROMPT is a ready-made message template the USER picks (often from a "/"
+ * menu). We keep exactly one: prompts are still in the spec but rarely used;
+ * reusable procedures move to skills over MCP in step 10.
+ */
+function registerSummarizePrompt(server: McpServer) {
+  server.registerPrompt(
+    "summarize_notes",
+    {
+      title: "Summarize my account notes",
+      description: "Summarizes your sales account notes, grouped by customer account, optionally only those with one tag.",
+      argsSchema: z.object({
+        tag: TagSchema.optional().describe('Only summarize notes with this tag, e.g. "pricing"'),
+      }),
+    },
+    ({ tag }) => ({
+      description: tag ? `Summary of notes tagged "${tag}"` : "Summary of all notes",
+      messages: [
+        {
+          role: "user" as const,
+          content: {
+            type: "text" as const,
+            text: [
+              `Summarize my sales account notes${tag ? ` tagged "${tag}"` : ""}.`,
+              "",
+              `1. Call the list_notes tool${tag ? ` with tag "${tag}"` : ""} and limit 50 to see which notes exist.`,
+              "2. For the notes that matter, read the full text with get_note (or the attached note:// resources).",
+              "3. Group the summary by customer account. For each account give: what was discussed, any promise or deadline, and the next follow-up.",
+              "4. End with a short list of follow-ups that are due soonest.",
+              "Only use what the notes say. If there are no notes, say so and suggest create_note.",
+            ].join("\n"),
+          },
+        },
+      ],
+    }),
+  );
+}
+
+/** A recoverable error: says what went wrong and what the model should do next. */
+function notFound(id: string) {
+  return {
+    isError: true,
+    content: [
+      {
+        type: "text" as const,
+        text: `No note has id ${id}. Call list_notes to see the existing notes and their ids, then try again.`,
+      },
+    ],
+  };
+}

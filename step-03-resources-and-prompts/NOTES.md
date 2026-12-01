@@ -1,0 +1,81 @@
+# Step 03: Resources and Prompts — Notes
+
+**Live MCP URL:** https://learn-mcp-step-03.alizaghaffar.workers.dev/mcp
+
+## What I built
+
+The step 02 notes server, with the same notes now reachable through all three MCP primitives:
+
+| Feature | Primitive | Who controls it |
+| --- | --- | --- |
+| `list_notes`, `get_note`, `create_note`, `delete_note` | Tools | The **model** decides to call them |
+| `note://{id}`: each note as markdown | Resource (template) | The **user or app** decides to attach it |
+| `summarize_notes` (optional `tag`) | Prompt | The **user** picks it from a menu |
+
+- `resources/list` returns the newest 50 notes (title shows the account), and `resources/read` returns the note as markdown (title, account, date, tags, body).
+- An unknown or malformed `note://` URI returns a "resource not found" error. The id is validated as a UUID before KV is touched, just as the tools do it.
+- `create_note` and `delete_note` call `mcpHandler.notify.resourcesChanged()`, which sends `notifications/resources/list_changed`.
+
+## Why the notification only reaches some clients (and why that's fine)
+
+The 2026-07-28 spec has no sessions, so the server can't "push" to a client at will. A client that wants change notifications opens a **`subscriptions/listen`** request and keeps its stream open. `notify.resourcesChanged()` writes to the streams held open **on this handler instance, in this isolate**.
+
+- A client whose stream is on another isolate (another Cloudflare data centre or another copy of the Worker) won't get it.
+- A client without a stream won't get it either.
+
+That's fine here: the notification is only a hint to refresh a picker. Every client still sees the right list the next time it calls `resources/list`, because the list comes from KV. Reaching every client reliably would need shared state, such as a Durable Object that holds the listeners (step 11) or the Events extension (step 15).
+
+## Why MCP prompts are rarely used today, and how skills differ (step 10)
+
+- **Who picks it:** a prompt is picked **by a person**, from a menu, at the start of a task. A skill is picked **by the model** when the conversation needs it, like a tool.
+- **When it loads:** a prompt's whole text is pasted into the chat the moment it is chosen. A skill shows only its name and description until the model decides to read the full instructions (progressive disclosure), so it costs no context until it's needed.
+- **Across clients:** prompt menus look different in each client, and some barely show them. Skills over MCP is a standard extension served from the same server, so updating the server updates the know-how for everyone with nothing to install. It is also tied to the signed-in company (step 10's per-company playbooks).
+
+So `summarize_notes` is kept small: it only tells the model which tools to call and how to shape the answer.
+
+## Tool, resource or prompt? Review of the whole server
+
+| Feature | Should be | Why |
+| --- | --- | --- |
+| Create / delete a note | **Tool** | Changes data, so the model must act on purpose, with annotations and confirmations |
+| Find notes (by account or tag) | **Tool** | Needs arguments and a search, which the model decides to run |
+| Read one note | **Tool and resource** | The tool lets the model fetch it mid-task; the resource lets a user attach it deliberately. Both read the same KV entry |
+| "Summarize my notes" | **Prompt today → skill in step 10** | It's a repeatable procedure, not data. In step 10 it becomes part of the `monthly-sales-review` skill |
+| Suggested move | — | Nothing moves now. Later, reference data that rarely changes (a price list, a returns policy) fits a resource better than a tool |
+
+## How to run and test
+
+```powershell
+cd step-03-resources-and-prompts
+npm install
+npm run typecheck
+npm test            # 15 tests in the Workers runtime
+npm run test:live   # starts the real Worker locally and checks the list-changed notification
+npm run dev         # http://localhost:8787/mcp
+```
+
+## Verified (1 Dec 2026)
+
+- **Deployed** with its own KV namespace (`NOTES-step-03`). Live over HTTPS: `create_note` → the note appears in `resources/list` → `resources/read` returns its markdown → a missing URI returns error `-32602` → `prompts/get summarize_notes` with tag `pricing` → `delete_note`. The test note was removed.
+- `tsc` passes. `npm test` 15/15: the 9 step-02 tool tests, plus the resource template listed, a new note listed and read as markdown, resource-not-found for a missing or malformed URI, the prompt listed with an optional `tag`, prompt messages pointing at `list_notes` (with and without a tag), and an invalid tag rejected.
+- `npm run test:live` 1/1: a `subscriptions/listen` stream receives `notifications/resources/list_changed` after `create_note` **and** after `delete_note`. The same check also passed by hand with `wrangler dev` and curl.
+- **Finding:** in the Vitest Workers runtime this case fails with "Cannot perform I/O on behalf of a different request", because there every request runs inside the test's single context. On a real Worker each HTTP call is its own request and it works, so this one check runs as a live test.
+
+## Deploy and test in clients
+
+Step 03 has **its own KV namespace** (`NOTES-step-03`, created with `npx wrangler kv namespace create NOTES-step-03`), so its notes never mix with step 02's while step 02 is being graded. Deploy with `npm run deploy`.
+
+- **claude.ai / Claude Desktop:** add the `/mcp` URL as a custom connector. In a chat, use the **+** (attach) menu → the connector → pick a note to attach it as a resource. Prompts appear in the same menu (or with `/`). Run **Summarize my account notes**.
+- **ChatGPT:** add it as a custom MCP server (Plugins / developer mode). ChatGPT mainly uses tools. If it doesn't show resources or prompts, record that here and show them in the MCP Inspector instead.
+- **MCP Inspector:** `npx @modelcontextprotocol/inspector` → Streamable HTTP → the `/mcp` URL → **Resources** (list, read `note://…`) and **Prompts** (get `summarize_notes` with `tag`).
+
+## Defence pointers
+
+- Who controls each primitive (model, user/app, user), and why notes are both a tool and a resource.
+- How `note://{id}` is validated before KV is read.
+- Why a list-changed notification is "best effort" in a stateless server, and what would make it reliable.
+- One change I made: the notification test moved from Vitest to a live test after finding the cross-request I/O limit.
+
+## What I would do differently next time
+
+_To fill in._
