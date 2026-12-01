@@ -1,0 +1,12 @@
+# Copy to .env (or .dev.vars) for local development — both are git-ignored.
+# Fill in the values yourself; never paste them into a chat or commit them.
+
+# Neon connection string for the DEV branch (role neondb_owner, connection pooling OFF:
+# the host must not contain "-pooler").
+DATABASE_URL=postgresql://USER:PASSWORD@HOST/neondb?sslmode=require
+
+# Long random value for local sign-in, e.g. in PowerShell:
+#   $b = New-Object byte[] 48; [Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($b); [Convert]::ToBase64String($b)
+BETTER_AUTH_SECRET=replace-with-your-own-long-random-secret
+
+BASE_URL=http://localhost:8787

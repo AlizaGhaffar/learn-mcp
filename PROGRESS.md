@@ -11,8 +11,8 @@ Legend: ⬜ Not started · 🟡 In progress · 🔵 Code done, awaiting deploy/t
 | 02 | Tool design | ✅ | `step-02-done` | https://learn-mcp-step-02.alizaghaffar.workers.dev/mcp | Deployed, tested in Claude, tagged. ChatGPT screenshot missing (2 of 10 grade points; can add as `-v2`) |
 | 03 | Resources and prompts | ✅ | `step-03-done` | https://learn-mcp-step-03.alizaghaffar.workers.dev/mcp | Deployed, prompt fixed + tested in Claude, tagged. Checklist still asks for a resource-attach + ChatGPT screenshot (accepted gap, can add as `-v2`) |
 | 04 | Auth (defence) | 🟡 | `step-04-done` | https://learn-mcp-step-04.alizaghaffar.workers.dev/mcp | Deployed, sign-in tested in Claude, tagged. **Defence video still required** (pass/fail); ChatGPT + two-account test → `-v2` |
-| 05 | Relational databases | 🔵 | — | https://learn-mcp-step-05.alizaghaffar.workers.dev/mcp | Deployed, my company seeded (184 orders, verified via my connector); describe_schema shows keys. Next: screenshots, commit, tag |
-| 06 | Neon production | ⬜ | — | — | |
+| 05 | Relational databases | ✅ | `step-05-done` | https://learn-mcp-step-05.alizaghaffar.workers.dev/mcp | Deployed, seeded, tested in Claude, tagged (c927aa3). ChatGPT screenshot missing (can add as `-v2`) |
+| 06 | Neon production | 🔵 | — | https://learn-mcp-step-06.alizaghaffar.workers.dev/mcp | Deployed (Hyperdrive as stockroom_app, caching off; own D1); live OAuth + 7 tools + RLS not-found verified. Next: I sign in from Claude, seed my company, test paging/summary/create_order, screenshots |
 | 07 | Multi-tenancy | ⬜ | — | — | |
 | 08 | pgvector search (defence) | ⬜ | — | — | |
 | 09 | MCP Apps widgets | ⬜ | — | — | |
@@ -61,3 +61,6 @@ Legend: ⬜ Not started · 🟡 In progress · 🔵 Code done, awaiting deploy/t
 - Step 05 built (1 Dec): Postgres via `pg`, PGlite for offline SQL tests (37) + Worker tests (25). Neon project recreated (Singapore, pooling off, branches never auto-delete); migrations applied to `dev`; anomalies, totals (3,202,740.00) and all 10 questions verified on Neon. Caught: copied config pointed step 05 at step 04's D1 → replaced with a placeholder until its own D1 exists. Neon dev password exposure earlier → project deleted and recreated by me.
 - Step 05 deployed and verified live (OAuth → describe_schema on the step-05 branch → empty company sees no data).
 - Step 05: seed first went to dev (empty paste → silent .env fallback, my script bug) — fixed; reseeded step-05 and verified 184 orders through my connector. describe_schema text now includes keys (deployed, verified).
+- Step 05 committed, tagged `step-05-done` (c927aa3) and pushed; verified on GitHub (.env not present).
+- Step 06 built (1 Dec): verified in Neon docs that Console roles get neon_superuser incl. BYPASSRLS → connector role created by SQL migration; password generated + set by script, never printed. Finding: a FOR ALL policy without WITH CHECK reuses USING, so planted bug 2 is WITH CHECK (true); composite FKs blocked the row move (third guard).
+- Step 06 deployed and verified live through Hyperdrive as the connector role.
