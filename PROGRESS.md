@@ -6,11 +6,11 @@ Legend: ⬜ Not started · 🟡 In progress · 🔵 Code done, awaiting deploy/t
 
 | Step | Topic | Status | Tag | Live `/mcp` URL | Notes |
 | --- | --- | --- | --- | --- | --- |
-| 00 | Readiness check | 🟡 | — | n/a | Machine checks passed; my 7 answers + commit/tag pending |
+| 00 | Readiness check | 🟡 | `step-00-done` | n/a | Tagged + pushed. Checks 1, 2, 4, 7 passed; 3, 5, 6 "learning" (to re-take while building steps 04–05) |
 | 01 | Hello world | 🔵 | — | https://learn-mcp-step-01.alizaghaffar.workers.dev/mcp | Deployed + live curl verified; needs Claude/ChatGPT connection, screenshots, commit/tag |
 | 02 | Tool design | 🔵 | — | https://learn-mcp-step-02.alizaghaffar.workers.dev/mcp | Deployed with KV + live curl verified; needs Claude/ChatGPT connection, screenshots, commit/tag |
-| 03 | Resources and prompts | ⬜ | — | — | |
-| 04 | Auth (defence) | ⬜ | — | — | |
+| 03 | Resources and prompts | 🔵 | — | https://learn-mcp-step-03.alizaghaffar.workers.dev/mcp | Deployed with own KV; live resources/prompt/tools verified; needs Claude/ChatGPT connection, screenshots, commit/tag |
+| 04 | Auth (defence) | 🔵 | — | https://learn-mcp-step-04.alizaghaffar.workers.dev/mcp | Deployed; live OAuth flow + tools verified; needs sign-in from Claude/ChatGPT, screenshots, defence video, commit/tag |
 | 05 | Relational databases | ⬜ | — | — | Needs Neon account |
 | 06 | Neon production | ⬜ | — | — | |
 | 07 | Multi-tenancy | ⬜ | — | — | |
@@ -41,3 +41,13 @@ Legend: ⬜ Not started · 🟡 In progress · 🔵 Code done, awaiting deploy/t
 - Step 02 implemented: `list_notes`, `get_note`, `create_note`, `delete_note` on Workers KV (summaries in KV metadata), structured output, honest annotations, recoverable errors, bad-tool comparison (DESIGN.md). `tsc` passes; 9/9 tests; `wrangler dev` + curl verified.
 - Blocked for both 01 and 02: `wrangler login` (mine), deploy approval, client screenshots.
 - Registered workers.dev subdomain `alizaghaffar` (approved). Created KV namespace NOTES. Deployed steps 01 and 02; verified live over HTTPS (both protocols). Smoke-test note removed.
+- Fixed Windows first-test timeout in steps 01/02 (worker module now imported at collection; first test 2.8–4.3 s → ~60 ms, timeout unchanged).
+- Precaution: `wrangler logout` revoked the token Claude had used; I logged in again. New rule: I type every secret myself.
+- Committed step-00, step-01, step-02 (3 commits), tagged `step-00-done`, pushed to my fork; verified on GitHub.
+- Step 03 implemented: notes as `note://{id}` resources (list + read as markdown), `summarize_notes` prompt, `notify.resourcesChanged()` on create/delete. `tsc` OK, `npm test` 15/15, `npm run test:live` 1/1 (real local Worker receives `resources/list_changed`).
+- Cleaned up 13 leftover `wrangler dev` processes that were holding ports 8787–8789 (one answered as step-01 on step-03's port).
+- Step 03 deployed with its own KV namespace `NOTES-step-03`; verified live: tools, resources/list + read, not-found error, prompt, delete.
+- Step 04 implemented: OAuth 2.1 via Better Auth `mcp()` (JWTs audience-bound to /mcp), CIMD with a Workers-safe fetcher + DCR fallback, organization plugin (personal company, admin/member), role re-checked in D1 per request, KV keys `org:…:user:…:note:…`, `list_company_members` (admin). Sign-in/company-picker/consent pages (no JS, CSP). `tsc` OK, 42/42 tests running the real OAuth flow.
+- Security fix found in review: list-changed notifications reached every listener in the isolate (cross-company activity signal) → disabled from step 04. Also fixed vitest picking up `test-live/` in step 03.
+- D1 database `learn-mcp-step-04-auth` created (approved).
+- Step 04 deployed (KV `NOTES-step-04`, D1 schema applied remotely, secret set by me). Live end-to-end OAuth flow verified; smoke-test account `smoke-test-…@example.com` left in D1.

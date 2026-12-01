@@ -1,6 +1,6 @@
 # Roadmap: Steps 00 to 21
 
-_My own plan, built from each step's official README on 1 December 2026. Effort figures come from the bootcamp's milestone estimates (README "Milestones and pacing"), split per step by me. The official README of each step always wins over this file._
+_My own plan, built from each step's official README on 1 December 2026. Live status is in PROGRESS.md. Effort figures come from the bootcamp's milestone estimates (README "Milestones and pacing"), split per step by me. The official README of each step always wins over this file._
 
 **Every graded step (1 to 21) shares the same completion criteria**, so they are listed once here and not repeated below:
 
@@ -173,3 +173,18 @@ _My own plan, built from each step's official README on 1 December 2026. Effort 
 | 21 | Capstone: Stockroom Inventory & Purchasing (defence) | Required core + ≥2 justified extras, CLIENT.md, evals, demo + defence videos, commercial proposal | 15–22 h |
 
 **Total:** ~125–164 hours (official estimate). With 12 days to the deadline that is 10–14 focused hours a day, so prioritisation matters: the hackathon form asks for "the last step completed", and each completed step must be fully verified.
+
+---
+
+## Technical findings that shape later steps (verified while building 01–03)
+
+| Finding | Applies to |
+| --- | --- |
+| 2026-07-28 HTTP requests must carry `Mcp-Method` (and `Mcp-Name` for tools/resources/prompts) headers, besides `_meta` in the body | Every test helper and curl check |
+| `@cloudflare/vitest-pool-workers` is deprecated → use `@cloudflare/vitest-plugin` 1.10.1 with Vitest 5 | Every step's tests |
+| Import `../src/index` in `test/helpers.ts` so the ~3 s module load happens at collection, not inside the first test (Windows timeout fix) | Every step's tests |
+| KV storage is **not** reset between tests in this plugin version → each test uses unique data | Steps 02–04 (and any KV/DO tests) |
+| A request can't write to another request's stream inside the Vitest runtime → anything streamed across requests (notifications, `subscriptions/listen`) is tested with `unstable_startWorker` in `test-live/` | Steps 03, 14, 15 |
+| Bindings are read with `import { env } from "cloudflare:workers"`, so the handler stays at module level and the factory takes no arguments | Every step |
+| Each step gets its **own** KV namespace (and later D1/Neon branch), so a later step never changes data an earlier, still-graded step depends on | Steps 03, 04 and up |
+| Stop `wrangler dev` with a process kill, not just the task, or `workerd` keeps holding the port | Local verification |
