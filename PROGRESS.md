@@ -11,7 +11,7 @@ Legend: ⬜ Not started · 🟡 In progress · 🔵 Code done, awaiting deploy/t
 | 02 | Tool design | 🔵 | — | https://learn-mcp-step-02.alizaghaffar.workers.dev/mcp | Deployed with KV + live curl verified; needs Claude/ChatGPT connection, screenshots, commit/tag |
 | 03 | Resources and prompts | 🔵 | — | https://learn-mcp-step-03.alizaghaffar.workers.dev/mcp | Deployed with own KV; live resources/prompt/tools verified; needs Claude/ChatGPT connection, screenshots, commit/tag |
 | 04 | Auth (defence) | 🔵 | — | https://learn-mcp-step-04.alizaghaffar.workers.dev/mcp | Deployed; live OAuth flow + tools verified; needs sign-in from Claude/ChatGPT, screenshots, defence video, commit/tag |
-| 05 | Relational databases | ⬜ | — | — | Needs Neon account |
+| 05 | Relational databases | ⬜ | — | — | Requirements analysed (guides/neon-setup-step-05.md); blocked on my Neon account + connection strings |
 | 06 | Neon production | ⬜ | — | — | |
 | 07 | Multi-tenancy | ⬜ | — | — | |
 | 08 | pgvector search (defence) | ⬜ | — | — | |
@@ -51,3 +51,9 @@ Legend: ⬜ Not started · 🟡 In progress · 🔵 Code done, awaiting deploy/t
 - Security fix found in review: list-changed notifications reached every listener in the isolate (cross-company activity signal) → disabled from step 04. Also fixed vitest picking up `test-live/` in step 03.
 - D1 database `learn-mcp-step-04-auth` created (approved).
 - Step 04 deployed (KV `NOTES-step-04`, D1 schema applied remotely, secret set by me). Live end-to-end OAuth flow verified; smoke-test account `smoke-test-…@example.com` left in D1.
+- Security review of steps 03/04 (no secrets; fake test value only), committed `step-03`, `step-04` and docs; pushed; verified on GitHub (`main` = e82b4c4). **Tags `step-01-done`…`step-04-done` wait for screenshots** (tags are final and must point at the commit that includes them).
+- Wrote guides (not committed yet): `guides/end-user-testing-01-04.md`, `guides/defence-step-04.md`, `guides/neon-setup-step-05.md`.
+- Steps 01–02: tested by me in Claude, screenshots captured (ChatGPT screenshots + tags still pending).
+- Bug from my Claude test: step 03 prompt "Failed to attach prompt" — Claude sends a blank optional field as "" and the strict tag rule rejected it. Fixed with `normalizeTag()` (also in step 04), 5 regression tests, readable resource names. Deployed 03 + 04 (approved); verified live: blank tag → all notes, " Follow up " → follow-up, step 04 full OAuth flow + prompt. Second smoke-test account left in step 04 D1. Fix not committed yet.
+- Claude screenshots added (1 Dec): step 01 `claude.png`; step 02 `claude.png` + `claude-2.png`; step 03 `claude.png` + `claude-2.png` (prompt only, resource attach still missing); step 04 `claude.png` (email blacked out) + `claude-2.png`. All ChatGPT screenshots pending → no `step-NN-done` tags yet.
+- Finding (step 04 test): duplicate note because KV `list()` is eventually consistent (~60 s); recorded in NOTES, proper fix = Postgres in step 05.

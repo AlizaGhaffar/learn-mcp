@@ -87,8 +87,8 @@ _My own plan, built from each step's official README on 1 December 2026. Live st
 | | |
 | --- | --- |
 | **Learning objectives** | 1NF/2NF/3NF, update/insert/delete anomalies, keys, parameterized queries, read-only data tools |
-| **Official requirements** | Neon branch `step-05`; `staging.flat_sales` migration with a year of messy sales; migrations to `customers`, `categories`, `products`, `orders`, `order_items` each with `org_id`; tools `describe_schema`, `answer_business_question` (enum of 10), `compare_designs`; never accept SQL from input; ER diagram + normalization walkthrough in NOTES.md |
-| **Dependencies** | Step 4; **Neon account + project** |
+| **Official requirements** | Neon branches `step-05` + `dev`; KV notes replaced by sales data; seed script into my own company; `staging.flat_sales` migration with a year of messy sales; migrations to `customers`, `categories`, `products`, `orders`, `order_items` each with `org_id`; tools `describe_schema`, `answer_business_question` (enum of 10), `compare_designs`; never accept SQL from input; ER diagram + normalization walkthrough in NOTES.md |
+| **Dependencies** | Step 4; **Neon account + project** (setup steps: guides/neon-setup-step-05.md); driver `pg` (Hyperdrive-ready for step 06); PGlite for offline tests |
 | **Deliverables** | `learn-mcp-step-05`, migrations, NOTES with 1NF→3NF and ER diagram |
 | **Testing** | Migrations run cleanly on a fresh branch; questions scoped by company |
 | **Deployment** | Neon branch create + `NEON_URL` secret + deploy — needs approval |
