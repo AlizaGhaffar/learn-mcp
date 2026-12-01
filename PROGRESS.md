@@ -7,11 +7,11 @@ Legend: ⬜ Not started · 🟡 In progress · 🔵 Code done, awaiting deploy/t
 | Step | Topic | Status | Tag | Live `/mcp` URL | Notes |
 | --- | --- | --- | --- | --- | --- |
 | 00 | Readiness check | 🟡 | `step-00-done` | n/a | Tagged + pushed. Checks 1, 2, 4, 7 passed; 3, 5, 6 "learning" (to re-take while building steps 04–05) |
-| 01 | Hello world | 🔵 | — | https://learn-mcp-step-01.alizaghaffar.workers.dev/mcp | Deployed + live curl verified; needs Claude/ChatGPT connection, screenshots, commit/tag |
-| 02 | Tool design | 🔵 | — | https://learn-mcp-step-02.alizaghaffar.workers.dev/mcp | Deployed with KV + live curl verified; needs Claude/ChatGPT connection, screenshots, commit/tag |
-| 03 | Resources and prompts | 🔵 | — | https://learn-mcp-step-03.alizaghaffar.workers.dev/mcp | Deployed with own KV; live resources/prompt/tools verified; needs Claude/ChatGPT connection, screenshots, commit/tag |
-| 04 | Auth (defence) | 🔵 | — | https://learn-mcp-step-04.alizaghaffar.workers.dev/mcp | Deployed; live OAuth flow + tools verified; needs sign-in from Claude/ChatGPT, screenshots, defence video, commit/tag |
-| 05 | Relational databases | ⬜ | — | — | Requirements analysed (guides/neon-setup-step-05.md); blocked on my Neon account + connection strings |
+| 01 | Hello world | ✅ | `step-01-done` | https://learn-mcp-step-01.alizaghaffar.workers.dev/mcp | Deployed, tested in Claude, tagged. ChatGPT screenshot missing (2 of 10 grade points; can add as `-v2`) |
+| 02 | Tool design | ✅ | `step-02-done` | https://learn-mcp-step-02.alizaghaffar.workers.dev/mcp | Deployed, tested in Claude, tagged. ChatGPT screenshot missing (2 of 10 grade points; can add as `-v2`) |
+| 03 | Resources and prompts | ✅ | `step-03-done` | https://learn-mcp-step-03.alizaghaffar.workers.dev/mcp | Deployed, prompt fixed + tested in Claude, tagged. Checklist still asks for a resource-attach + ChatGPT screenshot (accepted gap, can add as `-v2`) |
+| 04 | Auth (defence) | 🟡 | `step-04-done` | https://learn-mcp-step-04.alizaghaffar.workers.dev/mcp | Deployed, sign-in tested in Claude, tagged. **Defence video still required** (pass/fail); ChatGPT + two-account test → `-v2` |
+| 05 | Relational databases | 🔵 | — | https://learn-mcp-step-05.alizaghaffar.workers.dev/mcp | Deployed, my company seeded (184 orders, verified via my connector); describe_schema shows keys. Next: screenshots, commit, tag |
 | 06 | Neon production | ⬜ | — | — | |
 | 07 | Multi-tenancy | ⬜ | — | — | |
 | 08 | pgvector search (defence) | ⬜ | — | — | |
@@ -57,3 +57,7 @@ Legend: ⬜ Not started · 🟡 In progress · 🔵 Code done, awaiting deploy/t
 - Bug from my Claude test: step 03 prompt "Failed to attach prompt" — Claude sends a blank optional field as "" and the strict tag rule rejected it. Fixed with `normalizeTag()` (also in step 04), 5 regression tests, readable resource names. Deployed 03 + 04 (approved); verified live: blank tag → all notes, " Follow up " → follow-up, step 04 full OAuth flow + prompt. Second smoke-test account left in step 04 D1. Fix not committed yet.
 - Claude screenshots added (1 Dec): step 01 `claude.png`; step 02 `claude.png` + `claude-2.png`; step 03 `claude.png` + `claude-2.png` (prompt only, resource attach still missing); step 04 `claude.png` (email blacked out) + `claude-2.png`. All ChatGPT screenshots pending → no `step-NN-done` tags yet.
 - Finding (step 04 test): duplicate note because KV `list()` is eventually consistent (~60 s); recorded in NOTES, proper fix = Postgres in step 05.
+- Tagged `step-01-done`…`step-04-done` on a010129 (screenshots commit) and pushed with 3 commits (main = 12dca1f); verified on GitHub. Accepted gaps (my decision): ChatGPT screenshots and step 03 resource-attach screenshot can follow as `-v2` tags.
+- Step 05 built (1 Dec): Postgres via `pg`, PGlite for offline SQL tests (37) + Worker tests (25). Neon project recreated (Singapore, pooling off, branches never auto-delete); migrations applied to `dev`; anomalies, totals (3,202,740.00) and all 10 questions verified on Neon. Caught: copied config pointed step 05 at step 04's D1 → replaced with a placeholder until its own D1 exists. Neon dev password exposure earlier → project deleted and recreated by me.
+- Step 05 deployed and verified live (OAuth → describe_schema on the step-05 branch → empty company sees no data).
+- Step 05: seed first went to dev (empty paste → silent .env fallback, my script bug) — fixed; reseeded step-05 and verified 184 orders through my connector. describe_schema text now includes keys (deployed, verified).

@@ -1,0 +1,27 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "learn-mcp-step-05",
+  "main": "src/index.ts",
+  // Set to the day this step was created. Node.js compatibility is on by
+  // default from 2026-08-04, so no nodejs_compat flag is needed.
+  "compatibility_date": "2026-12-01",
+  "observability": { "enabled": true },
+  "vars": {
+    // Public origin. Locally, .dev.vars overrides it with http://localhost:8787.
+    "BASE_URL": "https://learn-mcp-step-05.alizaghaffar.workers.dev"
+  },
+  // Step 05: the KV notes are replaced by sales data in Neon Postgres
+  // (secret DATABASE_URL: the step-05 branch). No KV binding any more.
+  // Auth data only: users, sessions, companies, members, OAuth clients and tokens.
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "learn-mcp-step-05-auth",
+      // Step 05's own sign-in database (npx wrangler d1 create learn-mcp-step-05-auth).
+      "database_id": "7608f643-3fc8-4e05-8d52-15a7dc2ac932",
+      "migrations_dir": "migrations"
+    }
+  ]
+  // Secret (never in this file): BETTER_AUTH_SECRET — `npx wrangler secret put BETTER_AUTH_SECRET`,
+  // and in .dev.vars for local development.
+}
