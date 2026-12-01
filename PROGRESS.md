@@ -1,0 +1,43 @@
+# Progress Tracker
+
+_A step is "Done" only when every item in its submission checklist is verified: deployed, tested in both clients, screenshots committed, tagged and pushed. Files existing is not completion._
+
+Legend: ⬜ Not started · 🟡 In progress · 🔵 Code done, awaiting deploy/test · ✅ Done and verified · ⛔ Blocked
+
+| Step | Topic | Status | Tag | Live `/mcp` URL | Notes |
+| --- | --- | --- | --- | --- | --- |
+| 00 | Readiness check | 🟡 | — | n/a | Machine checks passed; my 7 answers + commit/tag pending |
+| 01 | Hello world | 🔵 | — | https://learn-mcp-step-01.alizaghaffar.workers.dev/mcp | Deployed + live curl verified; needs Claude/ChatGPT connection, screenshots, commit/tag |
+| 02 | Tool design | 🔵 | — | https://learn-mcp-step-02.alizaghaffar.workers.dev/mcp | Deployed with KV + live curl verified; needs Claude/ChatGPT connection, screenshots, commit/tag |
+| 03 | Resources and prompts | ⬜ | — | — | |
+| 04 | Auth (defence) | ⬜ | — | — | |
+| 05 | Relational databases | ⬜ | — | — | Needs Neon account |
+| 06 | Neon production | ⬜ | — | — | |
+| 07 | Multi-tenancy | ⬜ | — | — | |
+| 08 | pgvector search (defence) | ⬜ | — | — | |
+| 09 | MCP Apps widgets | ⬜ | — | — | |
+| 10 | Skills over MCP (defence) | ⬜ | — | — | |
+| 11 | Durable Objects | ⬜ | — | — | |
+| 12 | Queues | ⬜ | — | — | |
+| 13 | Workflows | ⬜ | — | — | |
+| 14 | Tasks | ⬜ | — | — | |
+| 15 | Events (defence) | ⬜ | — | — | |
+| 16 | Security hardening | ⬜ | — | — | |
+| 17 | Testing & observability | ⬜ | — | — | |
+| 18 | Deploy & test (defence) | ⬜ | — | — | |
+| 19 | Generative UI dashboard | ⬜ | — | — | |
+| 20 | Billing & distribution | ⬜ | — | — | |
+| 21 | Capstone: Stockroom Inventory & Purchasing (defence) | ⬜ | — | — | |
+
+## Log
+
+### 1 Dec 2026
+- Repository, root instructions and Steps 00–10 read.
+- Created REPOSITORY_ANALYSIS.md, ROADMAP.md, TODAY_SPRINT.md, PROGRESS.md.
+- Step 00 machine checks verified: Node v24.13.0, npm 11.6.2, git 2.53.0, Wrangler 4.169.1, `.gitignore` covers `.dev.vars`, GitHub API returns 200 / `main`.
+- Step 00 NOTES.md drafted; waiting for my own answers to the 7 checks.
+- Step 01 implemented: `greet` + `get_time` on stateless `createMcpHandler` (agents 0.34.1, MCP SDK v2 `@modelcontextprotocol/server` 2.4.0). `npm run typecheck` passes; `npm test` 8/8 incl. 20 concurrent calls; `wrangler dev` + curl verified both tools, legacy `initialize` fallback and `GET /mcp` → 405.
+- Finding: 2026-07-28 HTTP requests need `Mcp-Method` / `Mcp-Name` headers; `@cloudflare/vitest-pool-workers` is deprecated → used `@cloudflare/vitest-plugin`.
+- Step 02 implemented: `list_notes`, `get_note`, `create_note`, `delete_note` on Workers KV (summaries in KV metadata), structured output, honest annotations, recoverable errors, bad-tool comparison (DESIGN.md). `tsc` passes; 9/9 tests; `wrangler dev` + curl verified.
+- Blocked for both 01 and 02: `wrangler login` (mine), deploy approval, client screenshots.
+- Registered workers.dev subdomain `alizaghaffar` (approved). Created KV namespace NOTES. Deployed steps 01 and 02; verified live over HTTPS (both protocols). Smoke-test note removed.

@@ -1,0 +1,13 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "learn-mcp-step-02",
+  "main": "src/index.ts",
+  // Set to the day this step was created. Node.js compatibility is on by
+  // default from 2026-08-04, so no nodejs_compat flag is needed.
+  "compatibility_date": "2026-12-01",
+  "observability": { "enabled": true },
+  // Notes live in Workers KV, never in the Worker's memory.
+  // Create the namespace with: npx wrangler kv namespace create NOTES
+  // then paste the printed id below. Locally, Miniflare simulates KV.
+  "kv_namespaces": [{ "binding": "NOTES", "id": "0f9828d108d94c5d815b9b6a338f53c8" }]
+}
