@@ -189,7 +189,9 @@ function registerNoteResources(server: McpServer, kv: KVNamespace, prefix: strin
         return {
           resources: notes.map((n) => ({
             uri: `note://${n.id}`,
-            name: n.id,
+            // Some clients show `name` in their attach menu, so make it readable
+            // (the URI still identifies the note exactly).
+            name: n.account ? `${n.title} [${n.account}]` : n.title,
             title: n.account ? `${n.title} [${n.account}]` : n.title,
             description: `Account note from ${n.createdAt.slice(0, 10)}${n.tags.length ? `, tags: ${n.tags.join(", ")}` : ""}`,
             mimeType: "text/markdown",
@@ -238,11 +240,20 @@ function registerSummarizePrompt(server: McpServer) {
     {
       title: "Summarize my account notes",
       description: "Summarizes your sales account notes, grouped by customer account, optionally only those with one tag.",
+      // A PERSON fills this in a form, and clients send a blank field as "".
+      // So accept any short text here and normalise it below, instead of
+      // rejecting "" or "Follow up" (which made Claude say "Failed to attach prompt").
       argsSchema: z.object({
-        tag: TagSchema.optional().describe('Only summarize notes with this tag, e.g. "pricing"'),
+        tag: z
+          .string()
+          .max(40)
+          .optional()
+          .describe('Optional: only summarize notes with this tag, e.g. "pricing". Leave empty for all notes'),
       }),
     },
-    ({ tag }) => ({
+    ({ tag: rawTag }) => {
+      const tag = normalizeTag(rawTag);
+      return {
       description: tag ? `Summary of notes tagged "${tag}"` : "Summary of all notes",
       messages: [
         {
@@ -261,8 +272,27 @@ function registerSummarizePrompt(server: McpServer) {
           },
         },
       ],
-    }),
+      };
+    },
   );
+}
+
+/**
+ * Turns what a person typed into a valid tag, or undefined for "all notes":
+ * "" → undefined, " Follow up " → "follow-up", "Pricing!" → "pricing".
+ * Only [a-z0-9-] survives, so nothing typed here can inject text into the
+ * prompt beyond a plain tag word.
+ */
+export function normalizeTag(raw: string | undefined): string | undefined {
+  const tag = (raw ?? "")
+    .trim()
+    .toLowerCase()
+    .replace(/[\s_]+/g, "-")
+    .replace(/[^a-z0-9-]/g, "")
+    .replace(/-+/g, "-")
+    .replace(/^-|-$/g, "")
+    .slice(0, 24);
+  return TagSchema.safeParse(tag).success ? tag : undefined;
 }
 
 /** A recoverable error: says what went wrong and what the model should do next. */
