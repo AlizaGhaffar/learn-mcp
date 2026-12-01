@@ -12,8 +12,8 @@ Legend: ⬜ Not started · 🟡 In progress · 🔵 Code done, awaiting deploy/t
 | 03 | Resources and prompts | ✅ | `step-03-done` | https://learn-mcp-step-03.alizaghaffar.workers.dev/mcp | Deployed, prompt fixed + tested in Claude, tagged. Checklist still asks for a resource-attach + ChatGPT screenshot (accepted gap, can add as `-v2`) |
 | 04 | Auth (defence) | 🟡 | `step-04-done` | https://learn-mcp-step-04.alizaghaffar.workers.dev/mcp | Deployed, sign-in tested in Claude, tagged. **Defence video still required** (pass/fail); ChatGPT + two-account test → `-v2` |
 | 05 | Relational databases | ✅ | `step-05-done` | https://learn-mcp-step-05.alizaghaffar.workers.dev/mcp | Deployed, seeded, tested in Claude, tagged (c927aa3). ChatGPT screenshot missing (can add as `-v2`) |
-| 06 | Neon production | 🔵 | — | https://learn-mcp-step-06.alizaghaffar.workers.dev/mcp | Deployed (Hyperdrive as stockroom_app, caching off; own D1); live OAuth + 7 tools + RLS not-found verified. Next: I sign in from Claude, seed my company, test paging/summary/create_order, screenshots |
-| 07 | Multi-tenancy | ⬜ | — | — | |
+| 06 | Neon production | ✅ | `step-06-done` | https://learn-mcp-step-06.alizaghaffar.workers.dev/mcp | Deployed (Hyperdrive as stockroom_app, caching off, forced RLS), seeded, paging + create_order tested in Claude, tagged. ChatGPT screenshot missing (`-v2` later) |
+| 07 | Multi-tenancy | 🔵 | — | https://learn-mcp-step-07.alizaghaffar.workers.dev/mcp | Deployed (shared + enterprise DB, two Hyperdrives, KV settings); 2 accounts tested in **Claude AND ChatGPT** (shared vs enterprise tier, cross-company refused); screenshots added. Next: commit + tag |
 | 08 | pgvector search (defence) | ⬜ | — | — | |
 | 09 | MCP Apps widgets | ⬜ | — | — | |
 | 10 | Skills over MCP (defence) | ⬜ | — | — | |
@@ -64,3 +64,6 @@ Legend: ⬜ Not started · 🟡 In progress · 🔵 Code done, awaiting deploy/t
 - Step 05 committed, tagged `step-05-done` (c927aa3) and pushed; verified on GitHub (.env not present).
 - Step 06 built (1 Dec): verified in Neon docs that Console roles get neon_superuser incl. BYPASSRLS → connector role created by SQL migration; password generated + set by script, never printed. Finding: a FOR ALL policy without WITH CHECK reuses USING, so planted bug 2 is WITH CHECK (true); composite FKs blocked the row move (third guard).
 - Step 06 deployed and verified live through Hyperdrive as the connector role.
+- Step 06 committed, tagged `step-06-done` and pushed; verified on GitHub.
+- Step 07 built (1 Dec): pool + silo tenancy, router reads tier from owner-only `tenants` table, invites as one-time links (emails unverified), cross-tenant suite 24/24 (12 PGlite two-database + 12 real OAuth). 110/110 tests.
+- Step 07 deployed; enterprise routing verified with two real accounts; first ChatGPT screenshots (step 07). setup-connector made re-runnable (update instead of create).
