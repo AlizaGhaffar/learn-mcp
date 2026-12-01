@@ -1,0 +1,27 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "learn-mcp-step-04",
+  "main": "src/index.ts",
+  // Set to the day this step was created. Node.js compatibility is on by
+  // default from 2026-08-04, so no nodejs_compat flag is needed.
+  "compatibility_date": "2026-12-01",
+  "observability": { "enabled": true },
+  "vars": {
+    // Public origin. Locally, .dev.vars overrides it with http://localhost:8787.
+    "BASE_URL": "https://learn-mcp-step-04.alizaghaffar.workers.dev"
+  },
+  // Notes stay in Workers KV, now keyed by company and user.
+  // Own namespace (npx wrangler kv namespace create NOTES-step-04), separate from steps 02 and 03.
+  "kv_namespaces": [{ "binding": "NOTES", "id": "51ef8526fd1c4d279eecd666e961bf7a" }],
+  // Auth data only: users, sessions, companies, members, OAuth clients and tokens.
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "learn-mcp-step-04-auth",
+      "database_id": "8382ba14-bc39-4e0b-acdd-247d906eb051",
+      "migrations_dir": "migrations"
+    }
+  ]
+  // Secret (never in this file): BETTER_AUTH_SECRET — `npx wrangler secret put BETTER_AUTH_SECRET`,
+  // and in .dev.vars for local development.
+}
