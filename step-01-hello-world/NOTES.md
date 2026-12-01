@@ -85,6 +85,10 @@ npm run dev         # http://localhost:8787/mcp
 3. **ChatGPT:** Settings → Plugins (developer mode) → add a custom MCP server with the `/mcp` URL, no auth. Test prompt: *"@learn-mcp-step-01 greet Bilal, then tell me the time in Asia/Karachi."*
 4. Save the screenshots as `claude.png` and `chatgpt.png` in this folder, cropped of anything private.
 
+## Tested in Claude (1 Dec 2026) — `claude.png`
+
+`greet` ("Hello, Ayesha! Welcome to Stockroom."), `get_time` for Asia/Karachi, and `get_time` for `Mars/Olympus`, which returned the recoverable error that Claude explained. ChatGPT: _pending (`chatgpt.png`)_.
+
 ## Defence pointers (my own words to prepare)
 
 - One tool end to end: `greet` → Zod schema validates `name` → handler → `content` + `structuredContent` → model.

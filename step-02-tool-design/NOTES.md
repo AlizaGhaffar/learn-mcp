@@ -62,6 +62,10 @@ Its `id` (`0f9828d1…`, a resource id, not a secret) is in `wrangler.jsonc`. Th
 4. "Which of my notes are tagged follow-up?" → `list_notes` with `tag`
 5. "Delete the note about the price list." → `list_notes`, then `delete_note` (the client should ask me to confirm)
 
+## Tested in Claude (1 Dec 2026) — `claude.png`, `claude-2.png`
+
+Claude picked the right tool every time: `create_note` (pricing tag), `list_notes` (account filter), `get_note`, `list_notes` (tag filter, none found), then `delete_note`. Before deleting, Claude showed "Weighing whether the explicit deletion needs confirmation" and then deleted, because I had asked explicitly. ChatGPT: _pending (`chatgpt.png`)_.
+
 ## What I would do differently next time
 
 _To fill in._

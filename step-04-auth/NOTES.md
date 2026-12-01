@@ -102,6 +102,22 @@ For `npm run dev`, first copy `.dev.vars.example` to `.dev.vars`, put in **your 
 
 SSO with a company identity provider (`@better-auth/sso`) and the Enterprise-Managed Authorization notes are optional and need a test identity provider (Okta or Entra). Skipped for now; I can add them if time allows before the deadline.
 
+## Bug found in client testing (1 Dec 2026): "Failed to attach prompt"
+
+- **Symptom:** in Claude, running **Summarize my account notes** failed with "Failed to attach prompt. You can try again."
+- **Cause:** the prompt's optional `tag` is a form field filled in by a person, and Claude sends a blank field as `""`. The argument schema reused the strict tag rule (`^[a-z0-9-]{1,24}$`), so `""` and natural input like `Follow up` were rejected with `-32602 Invalid arguments`. My tests had only sent no tag or a valid tag, never what a real client sends.
+- **Fix:** the argument accepts any text up to 40 characters, and `normalizeTag()` turns it into a safe tag: `""` → all notes, `" Follow up "` → `follow-up`. Only `[a-z0-9-]` survives, so the field can't inject instructions into the prompt text.
+- **Tests added:** blank tag; typed tag; injection attempt; over-long argument; a blank tag over the older 2025-11-25 protocol.
+- **Also:** each resource's `name` is now the note's title (not its UUID), because some clients show `name` in their attach menu.
+- **Not a bug:** a note made with **Stockroom 02** doesn't appear in Stockroom 03's resources, because each step has its own KV namespace so a graded step's data is never touched. Create step 03 notes with Stockroom 03's `create_note`.
+
+## Tested in Claude (1 Dec 2026) — `claude.png`, `claude-2.png`
+
+- The connector shows **Connected**, "Sign-in required", read-only tools `get_note`, `list_company_members`, `list_notes`, and write/delete tools `create_note`, `delete_note` (`claude-2.png`, from my annotations).
+- `create_note`, `list_notes` (only my notes), `list_company_members` → me, **admin** (`claude.png`, email blacked out).
+- **Finding: a duplicate note.** Right after the first `create_note`, `list_notes` came back empty, so Claude created the note again. This is Workers KV `list()` being **eventually consistent**: a new key can take up to ~60 s to appear in a list, even though `get` by ID already works. It's not a data leak, but it hurts the user. Fixed properly by moving to Postgres in step 05; a cheap mitigation is to say in `create_note`'s reply that new notes can take up to a minute to appear in `list_notes`.
+- Two-account isolation test in a client: _pending_. ChatGPT: _pending_.
+
 ## Defence pointers
 
 - **One tool end to end:** `get_note` → bearer JWT → `requireMcpAuth` (signature, issuer, audience, expiry) → `resolveTenant` (role from D1) → `createServer(tenant)` → KV key `org:<orgId>:user:<userId>:note:<id>` → result.

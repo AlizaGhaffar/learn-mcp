@@ -69,6 +69,20 @@ Step 03 has **its own KV namespace** (`NOTES-step-03`, created with `npx wrangle
 - **ChatGPT:** add it as a custom MCP server (Plugins / developer mode). ChatGPT mainly uses tools. If it doesn't show resources or prompts, record that here and show them in the MCP Inspector instead.
 - **MCP Inspector:** `npx @modelcontextprotocol/inspector` → Streamable HTTP → the `/mcp` URL → **Resources** (list, read `note://…`) and **Prompts** (get `summarize_notes` with `tag`).
 
+## Bug found in client testing (1 Dec 2026): "Failed to attach prompt"
+
+- **Symptom:** in Claude, running **Summarize my account notes** failed with "Failed to attach prompt. You can try again."
+- **Cause:** the prompt's optional `tag` is a form field filled in by a person, and Claude sends a blank field as `""`. The argument schema reused the strict tag rule (`^[a-z0-9-]{1,24}$`), so `""` and natural input like `Follow up` were rejected with `-32602 Invalid arguments`. My tests had only sent no tag or a valid tag, never what a real client sends.
+- **Fix:** the argument accepts any text up to 40 characters, and `normalizeTag()` turns it into a safe tag: `""` → all notes, `" Follow up "` → `follow-up`. Only `[a-z0-9-]` survives, so the field can't inject instructions into the prompt text.
+- **Tests added:** blank tag; typed tag; injection attempt; over-long argument; a blank tag over the older 2025-11-25 protocol.
+- **Also:** each resource's `name` is now the note's title (not its UUID), because some clients show `name` in their attach menu.
+- **Not a bug:** a note made with **Stockroom 02** doesn't appear in Stockroom 03's resources, because each step has its own KV namespace so a graded step's data is never touched. Create step 03 notes with Stockroom 03's `create_note`.
+
+## Tested in Claude (1 Dec 2026) — `claude.png`, `claude-2.png`
+
+- After the fix, **Summarize my account notes** attached without error (`claude.png`). Claude shows a prompt as an attached text file (`summarize_notes_text`), and when asked to use it, it **didn't follow the instructions inside it automatically** but asked first (`claude-2.png`). That's Claude treating attached text as data, not commands, which is a sensible safety default.
+- **Still to capture:** a note **attached as a resource**. The note in `claude.png` was created with Stockroom **02**, so it isn't in step 03's store; create one with Stockroom 03 and attach it. ChatGPT: _pending_.
+
 ## Defence pointers
 
 - Who controls each primitive (model, user/app, user), and why notes are both a tool and a resource.
