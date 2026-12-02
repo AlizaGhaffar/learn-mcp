@@ -69,3 +69,7 @@ Claude picked the right tool every time: `create_note` (pricing tag), `list_note
 ## What I would do differently next time
 
 _To fill in._
+
+## ChatGPT test (2 Dec 2026)
+
+Connector *Stockroom 02 Notes*. "Note that Ali at Karachi Foods wants the new price list by Friday. Tag it pricing." → ChatGPT chose `create_note` and filled contact, company, note and tag correctly (`chatgpt.png`). ✅

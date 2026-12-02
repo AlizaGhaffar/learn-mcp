@@ -127,3 +127,7 @@ SSO with a company identity provider (`@better-auth/sso`) and the Enterprise-Man
 ## What I would do differently next time
 
 _To fill in._
+
+## ChatGPT test (2 Dec 2026)
+
+Connector *Stockroom 04 Auth* with **OAuth**: I clicked Connect, signed in on the server's own page and pressed Allow (the connector page shows Authorization supported/used: OAuth). Then "Note that Sana at Quetta Mart wants samples" saved a note (`chatgpt-2.png`) and "List my notes" listed my own 4 notes, newest first (`chatgpt.png`). ✅ The consent and settings screens show my email, so I did not keep them in the repo.

@@ -98,3 +98,7 @@ npm run dev         # http://localhost:8787/mcp
 ## What I would do differently next time
 
 _To fill in._
+
+## ChatGPT test (2 Dec 2026)
+
+Connected as the custom connector *Stockroom 01 Hello* (no authentication). "Use the greet tool to greet Ayesha" → ChatGPT called `greet` and answered. Screenshot: `chatgpt.png`. ✅

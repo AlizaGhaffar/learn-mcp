@@ -93,3 +93,7 @@ Step 03 has **its own KV namespace** (`NOTES-step-03`, created with `npx wrangle
 ## What I would do differently next time
 
 _To fill in._
+
+## ChatGPT test (2 Dec 2026)
+
+Connector *Stockroom 03 Resources*. The note tool worked: "Bilal at Lahore Traders asked for 30-day credit terms. Tag it credit." was saved (`chatgpt.png`). I also checked the **+** menu: the connector is listed, but **ChatGPT shows no separate resource attachment and no prompt option**, so the resource and the prompt could only be tried in Claude. This is a client-support difference, not a server fault (the step's checklist allows it).

@@ -101,3 +101,7 @@ npm test     # 86 tests: 25 Worker + 61 on PGlite (roles, RLS, matrix, planted b
 ## What I would do differently next time
 
 _To fill in._
+
+## ChatGPT test (2 Dec 2026)
+
+Connector *Stockroom 06 Orders* (OAuth). "Show me my latest 5 orders, then the next page" → `list_orders` twice, with the cursor, 10 distinct orders and no overlap (`chatgpt.png`). "Create an order for Quetta Mart: 2 Cooking Oil 5L and 1 Sugar 5kg" → ChatGPT **asked me to confirm first**, then `create_order` saved SO-20261202-BB5F, Rs. 7,500 at current list prices (`chatgpt-2.png`, `chatgpt-3.png`). ✅

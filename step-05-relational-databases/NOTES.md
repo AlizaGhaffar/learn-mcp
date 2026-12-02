@@ -169,3 +169,7 @@ npm run db:seed -- <companyId>   # copies the demo sales into my company
 ## What I would do differently next time
 
 _To fill in._
+
+## ChatGPT test (2 Dec 2026)
+
+Connector *Stockroom 05 Sales* (OAuth, same account as in Claude). "Explain how my sales database is designed" → ChatGPT called `describe_schema` and explained the 5 normalized tables, their keys and why 3NF beats the spreadsheet (`chatgpt.png`). "Who are my best customers?" → `answer_business_question`, a ranked top 5 led by Quetta Mart, Rs. 505,440 (`chatgpt-2.png`, `chatgpt-3.png`). ✅
