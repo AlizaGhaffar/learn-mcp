@@ -14,8 +14,8 @@ Legend: ⬜ Not started · 🟡 In progress · 🔵 Code done, awaiting deploy/t
 | 05 | Relational databases | ✅ | `step-05-done` | https://learn-mcp-step-05.alizaghaffar.workers.dev/mcp | Deployed, seeded, tested in Claude, tagged (c927aa3). ChatGPT screenshot missing (can add as `-v2`) |
 | 06 | Neon production | ✅ | `step-06-done` | https://learn-mcp-step-06.alizaghaffar.workers.dev/mcp | Deployed (Hyperdrive as stockroom_app, caching off, forced RLS), seeded, paging + create_order tested in Claude, tagged. ChatGPT screenshot missing (`-v2` later) |
 | 07 | Multi-tenancy | ✅ | `step-07-done` | https://learn-mcp-step-07.alizaghaffar.workers.dev/mcp | Deployed (shared + enterprise DB), tested with 2 accounts in Claude AND ChatGPT, cross-tenant suite 24/24, tagged |
-| 08 | pgvector search (defence) | 🔵 | — | https://learn-mcp-step-08.alizaghaffar.workers.dev/mcp | Deployed, 2 companies (shared/standard 15% and enterprise/strict 10%) each got its own cited rule, abstention + product search verified live; screenshots added. Next: commit + tag; **milestone-2 defence video still required** |
-| 09 | MCP Apps widgets | ⬜ | — | — | |
+| 08 | pgvector search (defence) | 🟡 | `step-08-done` | https://learn-mcp-step-08.alizaghaffar.workers.dev/mcp | Deployed, two companies each got their own cited rule (15% vs 10%), abstain + product search verified; Claude + ChatGPT screenshots; GitHub Actions CI passed. **Milestone-2 defence video (steps 05–08) still required** (pass/fail) |
+| 09 | MCP Apps widgets | 🔵 | — | https://learn-mcp-step-09.alizaghaffar.workers.dev/mcp | Deployed; table, chart and form render and work in **Claude and ChatGPT** (screenshots added). Found 2 CSS problems in Claude (faint bars, overlapping Remove) → fixed locally, 161 tests, **fix not deployed yet**. Next: redeploy fix, commit + tag |
 | 10 | Skills over MCP (defence) | ⬜ | — | — | |
 | 11 | Durable Objects | ⬜ | — | — | |
 | 12 | Queues | ⬜ | — | — | |
@@ -70,3 +70,6 @@ Legend: ⬜ Not started · 🟡 In progress · 🔵 Code done, awaiting deploy/t
 - Step 07 committed, tagged `step-07-done` and pushed; verified on GitHub.
 - Step 08 built (1 Dec): real bge-m3 through Wrangler login (no API key); threshold tuned 0.55 → 0.50 on the question set (off-topic max 0.438, answerable min 0.573); hybrid product search justified by '1g' scoring 0.475; EXPLAIN shows PK-index + sort at this size.
 - Step 08 deployed and verified live with the real model and two companies; screenshots added (2 Dec).
+- Step 08 committed, tagged `step-08-done` (e4fae6b) and pushed; GitHub Actions workflow `step-08 retrieval` ran and passed on GitHub.
+- Step 09 built (2 Dec): ext-apps 2.0.4 works with SDK v2; widgets bundled to single HTML (~451 KB each); found + fixed bar-length and dark-contrast issues by viewing the real render; 159/159 tests. npm audit: same 4 `ws`/Miniflare findings as step 08 (dev tooling only).
+- Step 09 deployed and tested in Claude + ChatGPT (2 Dec): all three screens render, callbacks work, orders placed from the form. Two Claude-only CSS issues found from the screenshots, fixed locally and guarded by tests; redeploy needs approval.

@@ -1,0 +1,50 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "learn-mcp-step-09",
+  "main": "src/index.ts",
+  // Set to the day this step was created. Node.js compatibility is on by
+  // default from 2026-08-04, so no nodejs_compat flag is needed.
+  "compatibility_date": "2026-12-01",
+  "observability": { "enabled": true },
+  "vars": {
+    // Public origin. Locally, .dev.vars overrides it with http://localhost:8787.
+    "BASE_URL": "https://learn-mcp-step-09.alizaghaffar.workers.dev"
+  },
+  // Business data: Neon Postgres (branch step-06) through Hyperdrive, logging in as
+  // the least-privilege connector role stockroom_app. Query caching is OFF (created
+  // with --caching-disabled): a cache doesn't see app.tenant_id, so it could hand one
+  // company's cached rows to another. Locally, `wrangler dev` uses the connection in
+  // .env: CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE (dev branch).
+  "hyperdrive": [
+    {
+      "binding": "HYPERDRIVE",
+      // learn-mcp-step-09 → database neondb (shared tier), user stockroom_app, caching disabled.
+      "id": "ad2c910971cb4794a2462ac6dc7ee1ec"
+    },
+    {
+      // The ENTERPRISE tier's own database ("enterprise" on the step-07 branch),
+      // also as stockroom_app, also with caching disabled.
+      "binding": "HYPERDRIVE_ENTERPRISE",
+      // learn-mcp-step-09-enterprise → database enterprise, user stockroom_app, caching disabled.
+      "id": "7d4c45c0d0e246b889f36e0f444b3fc2"
+    }
+  ],
+  // Workers AI, for bge-m3 embeddings (1,024 numbers per text). Always runs on
+  // Cloudflare, even in local dev; it uses my Wrangler login, no extra key.
+  "ai": { "binding": "AI" },
+  // Per-company settings cache: keys are always org:<orgId>:settings (tenantKey).
+  // Created with: npx wrangler kv namespace create SETTINGS-step-09
+  "kv_namespaces": [{ "binding": "SETTINGS", "id": "b7ad682bb6174001adc7c3d190a443a5" }],
+  // Auth data only: users, sessions, companies, members, OAuth clients and tokens.
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "learn-mcp-step-09-auth",
+      // Step 09's own sign-in database (npx wrangler d1 create learn-mcp-step-09-auth).
+      "database_id": "ed73955a-67f1-45b4-9fea-d8ca020ae25a",
+      "migrations_dir": "migrations"
+    }
+  ]
+  // Secret (never in this file): BETTER_AUTH_SECRET — `npx wrangler secret put BETTER_AUTH_SECRET`,
+  // and in .dev.vars for local development.
+}
