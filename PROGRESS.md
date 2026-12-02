@@ -15,8 +15,8 @@ Legend: ⬜ Not started · 🟡 In progress · 🔵 Code done, awaiting deploy/t
 | 06 | Neon production | ✅ | `step-06-done` | https://learn-mcp-step-06.alizaghaffar.workers.dev/mcp | Deployed (Hyperdrive as stockroom_app, caching off, forced RLS), seeded, paging + create_order tested in Claude, tagged. ChatGPT screenshot missing (`-v2` later) |
 | 07 | Multi-tenancy | ✅ | `step-07-done` | https://learn-mcp-step-07.alizaghaffar.workers.dev/mcp | Deployed (shared + enterprise DB), tested with 2 accounts in Claude AND ChatGPT, cross-tenant suite 24/24, tagged |
 | 08 | pgvector search (defence) | 🟡 | `step-08-done` | https://learn-mcp-step-08.alizaghaffar.workers.dev/mcp | Deployed, two companies each got their own cited rule (15% vs 10%), abstain + product search verified; Claude + ChatGPT screenshots; GitHub Actions CI passed. **Milestone-2 defence video (steps 05–08) still required** (pass/fail) |
-| 09 | MCP Apps widgets | 🔵 | — | https://learn-mcp-step-09.alizaghaffar.workers.dev/mcp | Deployed; table, chart and form render and work in **Claude and ChatGPT** (screenshots added). Found 2 CSS problems in Claude (faint bars, overlapping Remove) → fixed locally, 161 tests, **fix not deployed yet**. Next: redeploy fix, commit + tag |
-| 10 | Skills over MCP (defence) | ⬜ | — | — | |
+| 09 | MCP Apps widgets | ✅ | `step-09-done` | https://learn-mcp-step-09.alizaghaffar.workers.dev/mcp | Deployed (incl. CSS fix, verified live); table, chart and form render and work in **Claude and ChatGPT**; 161 tests; tagged |
+| 10 | Skills over MCP | ✅ (ChatGPT test, defence video pending) | `step-10-done` | https://learn-mcp-step-10.alizaghaffar.workers.dev/mcp | Deployed; shared `monthly-sales-review` + per-company `company-playbook` skills, admin `update_company_playbook`, read fallback `get_company_playbook`; 187 tests; verified live (private cache, digests, isolation); **Claude chat does not read skills** (uses the tool instead), recorded in NOTES |
 | 11 | Durable Objects | ⬜ | — | — | |
 | 12 | Queues | ⬜ | — | — | |
 | 13 | Workflows | ⬜ | — | — | |
@@ -73,3 +73,5 @@ Legend: ⬜ Not started · 🟡 In progress · 🔵 Code done, awaiting deploy/t
 - Step 08 committed, tagged `step-08-done` (e4fae6b) and pushed; GitHub Actions workflow `step-08 retrieval` ran and passed on GitHub.
 - Step 09 built (2 Dec): ext-apps 2.0.4 works with SDK v2; widgets bundled to single HTML (~451 KB each); found + fixed bar-length and dark-contrast issues by viewing the real render; 159/159 tests. npm audit: same 4 `ws`/Miniflare findings as step 08 (dev tooling only).
 - Step 09 deployed and tested in Claude + ChatGPT (2 Dec): all three screens render, callbacks work, orders placed from the form. Two Claude-only CSS issues found from the screenshots, fixed locally and guarded by tests; redeploy needs approval.
+- Step 09: CSS fix deployed and verified live; committed, tagged `step-09-done`, pushed; verified on GitHub.
+- Step 10 built, deployed and tested in Claude (2 Dec): skills + playbook live; Claude chat ignores skills so a read tool was added as a fallback; seeded my companies (first into the wrong database, fixed with set-tier). ChatGPT test and the milestone defence video are still to do. Neon owner password should be reset (a prefix appeared in a screenshot).
