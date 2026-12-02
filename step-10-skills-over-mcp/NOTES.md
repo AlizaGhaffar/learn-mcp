@@ -74,6 +74,17 @@ A real finding while testing: my first `monthly-sales-review` description had a 
 
 So the playbook now reaches Claude, and the hostile line was treated as data in a real client: not obeyed, and flagged. Still true: Claude chat reads this through the **tool**, not through the skill; the skill path needs a client that supports Skills over MCP (the SDK, the live server and the tests cover that side).
 
+### ChatGPT (2 Dec 2026)
+
+Connector *Stockroom 10 Skills* (OAuth, same account as in Claude, enterprise-tier company).
+
+| Prompt | Result | Picture |
+| --- | --- | --- |
+| "Which sales targets does my company have?" | ✅ **PKR 2,000,000 a month** and the rule that an order over PKR 500,000 needs the owner's approval, from the playbook | `chatgpt.png` |
+| "Run a monthly sales review for November and compare it with our targets." | ✅ the **orders table** screen and the **sales chart** screen, then a full review: revenue PKR 227,200 against the 2,000,000 target (11.36%, shortfall PKR 1,772,800), 14 orders, 162 units, top products and customers, and the sign-off rule applied (no order over PKR 500,000), plus actions for December | `chatgpt-2.png` to `chatgpt-6.png` |
+
+Same as Claude: ChatGPT used the tools (and the playbook through `get_company_playbook`); I saw **no sign that it loaded the skills themselves** (the matrix lists ChatGPT as partial). The review is more elaborate than Claude's (ChatGPT adds its own cards and an "Approval compliance" and "Recommended actions" section), but the figures match Claude's and the database exactly.
+
 ### What this taught me
 
 1. **A skill is not the only way to deliver it.** Claude chat showed no skills support, so a playbook that could only be read through a skill was **write-only** for it. Fix: a read-only tool `get_company_playbook` that returns the same quoted text for clients that can't read skills (standard fallback, as the bootcamp asks). Added after this test, deployed and re-tested (second round above).
@@ -85,7 +96,7 @@ So the playbook now reaches Claude, and the hostile line was treated as data in 
 Skills over MCP is an **extension, still marked beta**. The `skill://` and `skills/*` methods are not something a client must support:
 
 - **Claude (claude.ai chat):** not listed in the official extensions matrix yet. **What I saw (2 Dec 2026): it did not read the skills.** It called the tools and wrote a good review, but never fetched `monthly-sales-review`, and when I asked for the company's sales targets it said it could not read the playbook from there (it only knew the skill by name, and said such skills "should appear wherever the company-playbook skill is available, such as Cowork or Claude Code"). The server side is verified on the live URL (below); what is missing is the client.
-- **ChatGPT:** "Partial" in the matrix. _What I saw: to fill after my test._
+- **ChatGPT:** "Partial" in the matrix. **What I saw: it worked through the tools, not by loading the skills** (see above).
 - A client that doesn't know skills still works: the tools are all there, and the skill files can be read as ordinary `skill://` resources. Fallback check: **MCP Inspector** → list skills / read `skill://company-playbook/SKILL.md`.
 
 ## Test prompts (to run in Claude and ChatGPT, two companies)
