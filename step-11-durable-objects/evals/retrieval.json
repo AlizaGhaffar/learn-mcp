@@ -1,0 +1,18 @@
+{
+  "_note": "Retrieval question set. Each company has its own policies (data/policies/<set>). expect = '<document>:<line>' that must be in the top 3, or 'abstain'. Questions are in the user's own words, not the policy's.",
+  "questions": [
+    { "set": "standard", "q": "Can I give a customer 12% off without asking anyone?", "expect": "discounts:1" },
+    { "set": "standard", "q": "A brand new buyer wants 20% off their very first order. Is that allowed?", "expect": "discounts:3" },
+    { "set": "standard", "q": "The customer opened a bag of rice and now wants to send it back. Can they?", "expect": "returns:2" },
+    { "set": "standard", "q": "How long does an approved customer have to pay an invoice?", "expect": "credit-terms:1" },
+    { "set": "standard", "q": "What happens when an invoice is still unpaid after 45 days?", "expect": "credit-terms:3" },
+    { "set": "standard", "q": "What time does the Lahore warehouse open on Sundays?", "expect": "abstain" },
+
+    { "set": "strict", "q": "Can I give a customer 12% off without asking anyone?", "expect": "discounts:2" },
+    { "set": "strict", "q": "Does a first-time customer get any discount?", "expect": "discounts:3" },
+    { "set": "strict", "q": "A customer opened a tin of ghee and wants to return it.", "expect": "returns:2" },
+    { "set": "strict", "q": "Within how many days must invoices be paid?", "expect": "credit-terms:1" },
+    { "set": "strict", "q": "Is there a fee if a customer pays late?", "expect": "credit-terms:3" },
+    { "set": "strict", "q": "Who won the cricket match yesterday?", "expect": "abstain" }
+  ]
+}

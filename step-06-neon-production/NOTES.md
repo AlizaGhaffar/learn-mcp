@@ -105,3 +105,7 @@ _To fill in._
 ## ChatGPT test (2 Dec 2026)
 
 Connector *Stockroom 06 Orders* (OAuth). "Show me my latest 5 orders, then the next page" → `list_orders` twice, with the cursor, 10 distinct orders and no overlap (`chatgpt.png`). "Create an order for Quetta Mart: 2 Cooking Oil 5L and 1 Sugar 5kg" → ChatGPT **asked me to confirm first**, then `create_order` saved SO-20261202-BB5F, Rs. 7,500 at current list prices (`chatgpt-2.png`, `chatgpt-3.png`). ✅
+
+## Retired from the live server (6 Dec 2026)
+
+To stay inside the Cloudflare free plan (at most 10 Hyperdrive configs), this step's Hyperdrive config(s) were deleted after it was tagged, screenshotted and tested in Claude and ChatGPT. The Worker and sign-in still answer at the live URL, but tools that read the database now fail. The Neon branch and its data are kept: running `npm run db:setup-connector` again in this folder recreates the config (then put the new id in `wrangler.jsonc` and redeploy).
