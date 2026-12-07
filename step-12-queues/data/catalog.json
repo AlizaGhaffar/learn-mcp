@@ -1,0 +1,16 @@
+{
+  "_note": "Product descriptions for search by meaning (find_products). Matched to products by name.",
+  "products": {
+    "Basmati Rice 5kg": "Long-grain aged basmati rice in a 5 kg bag, for biryani and pulao.",
+    "Atta Flour 10kg": "Whole wheat chakki atta in a 10 kg sack, for rotis and chapatis.",
+    "Cooking Oil 5L": "Refined canola cooking oil in a 5 litre tin, for frying and everyday cooking.",
+    "Desi Ghee 1kg": "Pure clarified butter (desi ghee) in a 1 kg tin, for traditional cooking and sweets.",
+    "Red Lentils 1kg": "Split red lentils (masoor daal), cleaned and packed in 1 kg, cook quickly for daal.",
+    "Chickpeas 1kg": "White chickpeas (kabuli chana) in a 1 kg pack, for chana masala and salads.",
+    "Green Tea 200g": "Loose green tea leaves, 200 g, light and caffeine-friendly, served after meals.",
+    "Black Tea 950g": "Strong black tea granules, 950 g, for milky doodh patti chai.",
+    "Sugar 5kg": "Refined white sugar in a 5 kg bag, for tea, baking and sweets.",
+    "Iodized Salt 800g": "Fine iodized table salt in an 800 g pouch.",
+    "Saffron 1g": "Premium saffron threads, 1 g tin, a costly spice for colour and aroma in rice dishes."
+  }
+}
