@@ -2,7 +2,7 @@
 
 **Live MCP URL:** https://learn-mcp-step-04.alizaghaffar.workers.dev/mcp
 
-**Defence video:** _to record (milestone 1)_
+**Defence video:** [defence.mp4](defence.mp4) (milestone 1, recorded 7 Dec 2026; also in the repo at `step-04-auth/defence.mp4`)
 
 ## What I built
 

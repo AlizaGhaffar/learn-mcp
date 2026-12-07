@@ -103,3 +103,7 @@ npm run eval:retrieval            # question set with the real model (uses my Wr
 ## What I would do differently next time
 
 _To fill in._
+
+## Retired from the live server (7 Dec 2026)
+
+To stay inside the Cloudflare free plan (at most 10 Hyperdrive configs), this step's two Hyperdrive configs were deleted after it was tagged, screenshotted and tested in Claude and ChatGPT. The Worker and sign-in still answer at the live URL, but tools that read the database now fail. The Neon branch and its data are kept: running `npm run db:setup-connector` again in this folder recreates the configs (then put the new ids in `wrangler.jsonc` and redeploy).
