@@ -2,7 +2,7 @@
 
 **Live MCP URL:** https://learn-mcp-step-08.alizaghaffar.workers.dev/mcp
 
-**Defence video (milestone 2, steps 05–08):** _to record_
+**Defence video (milestone 2, steps 05–08):** [defence.mp4](defence.mp4) (recorded 8 Dec 2026)
 
 ## What I built
 

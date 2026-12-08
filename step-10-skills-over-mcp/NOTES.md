@@ -2,6 +2,8 @@
 
 **Live MCP URL:** https://learn-mcp-step-10.alizaghaffar.workers.dev/mcp
 
+**Defence video (milestone 3, steps 09–10):** [defence.mp4](defence.mp4) (recorded 8 Dec 2026)
+
 ## What I built
 
 The step 09 server, now also serving **skills**: short, reusable procedures the model reads when a task calls for them. Tools *do* things; a skill says *how and when* to use them together, and it lives on the same `/mcp` server.
