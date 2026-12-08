@@ -45,8 +45,9 @@ Like steps 14 to 16: the `step-13` Neon branch (no new branch: all 10 free branc
 
 8 Dec 2026, connector **Stockroom 17**, signed in with the step 14 account.
 
-- **Manual pass** ([evals/results/manual.md](evals/results/manual.md)): ChatGPT picked the expected tool first on **10/10** prompts. Claude did on the **2** I could run (E01 chart, E04 orders); the other 8 weren't run because the claude.ai usage limit was reached. Screenshots: [claude.png](claude.png), [claude-2.png](claude-2.png), [chatgpt.png](chatgpt.png), [chatgpt-2.png](chatgpt-2.png).
+- **Manual pass** ([evals/results/manual.md](evals/results/manual.md)): Both clients picked the expected tool first on **10/10** prompts. E27 returned no events in Claude even though an order was saved today: that order went through the step 15 server, and events are kept per Worker, so step 17 correctly had none. Screenshots: [claude.png](claude.png), [claude-2.png](claude-2.png), [chatgpt.png](chatgpt.png), [chatgpt-2.png](chatgpt-2.png). CI: [ci.png](ci.png) (run #1 failed, run #2 green after the fix).
 - **CI, first run failed.** In CI the worker tests stopped with an error after about 40 seconds. The cause: the `AI` binding is remote-only, so the test runtime tried to open a remote connection to Cloudflare. That works on my machine (Wrangler is signed in) but not in CI, which has no Cloudflare login. Fix: `remoteBindings: false` in `vitest.config.ts`. The tests never call Workers AI anyway (they use the test embedder). Checked on a clean clone with an invalid Cloudflare token: the old config errors, and the new one passes all 335 tests plus the retrieval set. This was a lesson in why CI matters: "passes on my machine" had hidden a dependency on my login.
+- **Logs** ([logs.png](logs.png)): a live `"audit": "tool_call"` line in Workers Observability for a `search_sales_policy` call, with the tool, the user, the company, the role, the request id and the argument *names* (`question`), and no values.
 - **Automated evals** (`npm run evals`): not run, because they need paid Claude API credits. The script, the grader and its tests are in place.
 
 ## What I would do differently next time
