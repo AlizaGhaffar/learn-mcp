@@ -45,7 +45,9 @@ Lesson, now in RELEASE.md: pick the rollback target by **what it contains** (cod
 
 ### Cross-client test
 
-_To fill: Stockroom 18 in Claude and ChatGPT (claude.png, chatgpt.png)._
+8 Dec 2026, connector **Stockroom 18** on production. The prompt was "How did sales go each month this year? Show me a chart." Both clients called `get_sales_summary` and showed the sales chart widget: [claude.png](claude.png), [chatgpt.png](chatgpt.png).
+
+The account I connected with belongs to a **new company with no orders**, so both screens show "No sales, PKR 0", and the By month and By product switch still works. Isolation holds in production: a new company sees nothing from the other companies on the same shared tables. In Claude, the model then looked in my *other* connectors (Stockroom 17) to find sales. That is the client using several connectors at once, not a leak in this server: each connector only answers for the company it was signed in with.
 
 ## Defence video (milestone 5, steps 16–18)
 
