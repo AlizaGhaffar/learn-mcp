@@ -51,4 +51,6 @@ npx wrangler deployments list            # find the last good version
 npx wrangler rollback <version-id> -m "why"
 ```
 
+Choose the target by what it **contains**, not by position. Changing a secret also makes a new version, so an older version may be missing a secret (it is from before `BETTER_AUTH_SECRET` was set, for example) and would break sign-in.
+
 Or in the dashboard: Workers & Pages → learn-mcp-step-18 → Deployments → the good version → **Rollback**. Then fix forward on main; the next release goes through staging and approval as usual. A rollback does not undo secrets or bindings changed in the dashboard: change those back by hand.

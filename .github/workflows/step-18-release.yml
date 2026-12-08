@@ -54,9 +54,29 @@ jobs:
       - name: Retrieval question set (step 08 baseline)
         run: npm run eval:retrieval -- --ci
 
+  # Deploying needs the Cloudflare token secret. Until it is added, the tests still run and
+  # the deploy jobs are SKIPPED (not failed); I deploy by hand meanwhile (RELEASE.md).
+  secrets-check:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: .
+    outputs:
+      has_cloudflare: ${{ steps.check.outputs.has_cloudflare }}
+    steps:
+      - id: check
+        env:
+          TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          if [ -n "$TOKEN" ]; then echo "has_cloudflare=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "has_cloudflare=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::No CLOUDFLARE_API_TOKEN secret yet: deploy jobs are skipped, tests still ran."
+          fi
+
   deploy-staging:
-    needs: test
-    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: [test, secrets-check]
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && needs.secrets-check.outputs.has_cloudflare == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     environment:

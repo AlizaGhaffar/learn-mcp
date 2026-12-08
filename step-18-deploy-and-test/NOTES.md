@@ -13,6 +13,10 @@ The step 17 server, released through **staging and production** environments wit
 - **Release checklist** with versioning, the changelog, gradual rollout (`wrangler versions deploy …@10%`), what to watch in logs and traces, and rollback: [RELEASE.md](RELEASE.md), [CHANGELOG.md](CHANGELOG.md).
 - **Cross-client test plan** for every tool and widget in claude.ai, Claude Desktop and ChatGPT: [TEST-PLAN.md](TEST-PLAN.md).
 
+## CI/CD status
+
+The tests run on GitHub for every push. The deploy half of the pipeline is written and ready, but it needs a Cloudflare API token in the repository secrets (`CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`) and a required reviewer on the `production` environment. I haven't added those yet. Until I do, a small `secrets-check` job makes the deploy jobs **skip** instead of fail, and I deploy by hand with `npm run deploy:staging`, `npm run test:staging` and then `npm run deploy:production` (the same order the pipeline uses). Adding the two secrets and the reviewer switches automatic deploys on with no code change.
+
 ## Free-plan choices
 
 - **No custom domain:** that needs a domain bought on the account. The `workers.dev` URLs are used, and RELEASE.md says what to add for one.
@@ -30,7 +34,18 @@ The step 17 server, released through **staging and production** environments wit
 
 ## Live test
 
-_To fill after deploying: cross-client test plan results, CI run, a practice rollback._
+### Practice rollback (8 Dec 2026)
+
+1. Production had version `8ad27a08` (the first deploy), then `5df4d1c7`. Setting `BETTER_AUTH_SECRET` made that second version: **a secret change is a new version**. Then I redeployed the same code as `17946f1e`.
+2. `npx wrangler deployments list` showed all three. The obvious target, the previous *deploy* `8ad27a08`, was the wrong one: it is from **before the secret existed**, so rolling back to it would have broken sign-in.
+3. `npx wrangler rollback 5df4d1c7… -m "practice rollback (step 18)"` moved 100% of traffic in seconds.
+4. Checked: `POST /mcp` with no token gives 401, and the OAuth metadata gives 200. Production stays on `5df4d1c7` (the same code as `17946f1e`).
+
+Lesson, now in RELEASE.md: pick the rollback target by **what it contains** (code *and* secrets and bindings), not by "the one before".
+
+### Cross-client test
+
+_To fill: Stockroom 18 in Claude and ChatGPT (claude.png, chatgpt.png)._
 
 ## Defence video (milestone 5, steps 16–18)
 
