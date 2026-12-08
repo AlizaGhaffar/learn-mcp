@@ -2,6 +2,8 @@
 
 **Live MCP URL:** https://learn-mcp-step-21.alizaghaffar.workers.dev/mcp
 
+Staging: https://learn-mcp-step-21-staging.alizaghaffar.workers.dev/mcp (own Worker, `BETTER_AUTH_SECRET` set with `--env staging`, inventory schema migrated into the `stockroom_staging` database; CI on main passes; see RELEASE.md)
+
 ## The brief
 
 Stockroom's sales assistant is selling, and its customers (small distributors and retailers) now want **inventory and purchasing** too. Their staff should run the stockroom by asking Claude or ChatGPT: "what's running low?", "order 40 more from Karachi Paper Co.", "did the PO from last week arrive?". The right screen should appear in the chat.
