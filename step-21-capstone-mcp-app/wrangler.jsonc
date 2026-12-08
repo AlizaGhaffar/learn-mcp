@@ -1,0 +1,75 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Stockroom Inventory, the capstone. Its own Worker, so steps 1 to 20 stay live while graded.
+  "name": "learn-mcp-step-21",
+  "main": "src/index.ts",
+  // The step was created on 2026-12-09, but the pinned Workers runtime (wrangler 4.169.1)
+  // supports dates up to 2026-12-04 only, so that is the newest date it can run. Node.js
+  // compatibility is on by default from 2026-08-04, so no nodejs_compat flag is needed.
+  "compatibility_date": "2026-12-04",
+  // Workers Logs (every console line, searchable) and automatic traces, all requests sampled:
+  // the free plan's volume is far above this server's.
+  "observability": {
+    "enabled": true,
+    "logs": { "enabled": true, "invocation_logs": true, "head_sampling_rate": 1 },
+    "traces": { "enabled": true, "head_sampling_rate": 1 }
+  },
+  "vars": {
+    // Public origin. Locally, .dev.vars overrides it with http://localhost:8787.
+    "BASE_URL": "https://learn-mcp-step-21.alizaghaffar.workers.dev",
+    // A company with no billing record is on this plan.
+    "DEFAULT_PLAN": "free",
+    // Stripe TEST-mode price ids (not secrets: they only name a price). The same Team and
+    // Business prices as step 20. The keys are secrets: STRIPE_SECRET_KEY and
+    // STRIPE_WEBHOOK_SECRET, set with `npx wrangler secret put` (a NEW webhook endpoint for
+    // this Worker's /stripe/webhook, so a new signing secret).
+    "STRIPE_PRICE_TEAM": "price_1UkUyfCPreelicB0TCHvTk6o",
+    "STRIPE_PRICE_BUSINESS": "price_1UkUz4CPreelicB0RQSzkMIH"
+  },
+  // Business data: Neon Postgres through Hyperdrive. The free plan's 10 Hyperdrive configs and
+  // 10 Neon branches are all in use, so Stockroom Inventory uses step 14's config (database
+  // neondb on branch step-13, user stockroom_app, query caching OFF) and keeps ALL its tables in
+  // its own schema, `inventory` (db/migrations/0101). src/db.ts sets search_path = inventory in
+  // every transaction. Caching stays off: a cache doesn't see app.tenant_id.
+  "hyperdrive": [{ "binding": "HYPERDRIVE", "id": "9f096c11ad6a40d08de2c13c06dee314" }],
+  // One UserState Durable Object per signed-in user (purchase-order draft + rate limit), and one
+  // per company (plan + monthly usage).
+  "durable_objects": { "bindings": [{ "name": "USER_STATE", "class_name": "UserState" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["UserState"] }],
+  // One Workflow run per purchase order: approval (or auto-approval), sending, then waiting for
+  // the delivery with daily reminders. Bound in the SAME Worker that serves /mcp.
+  "workflows": [{ "name": "purchase-orders-step-21", "binding": "PO_WORKFLOW", "class_name": "PurchaseOrderWorkflow" }],
+  // Auth data only: users, sessions, companies, members, OAuth clients and tokens.
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "learn-mcp-step-14-auth",
+      // SHARED with steps 14 to 20 (free plan: 10 D1 databases): one Stockroom account for both
+      // products. Each step's tokens are still only valid on its own /mcp (the audience is checked).
+      "database_id": "ae821480-c0b8-41c4-86c5-a1b8527288ce",
+      "migrations_dir": "migrations"
+    }
+  ],
+  // STAGING: its own Worker (learn-mcp-step-21-staging) and its own database. It reuses step 18's
+  // staging Hyperdrive config (database stockroom_staging), where the inventory schema is created
+  // by `npm run db:migrate` against that database. Deploy with `npm run deploy:staging`.
+  "env": {
+    "staging": {
+      "name": "learn-mcp-step-21-staging",
+      "vars": {
+        "BASE_URL": "https://learn-mcp-step-21-staging.alizaghaffar.workers.dev",
+        "DEFAULT_PLAN": "free",
+        "STRIPE_PRICE_TEAM": "price_1UkUyfCPreelicB0TCHvTk6o",
+        "STRIPE_PRICE_BUSINESS": "price_1UkUz4CPreelicB0RQSzkMIH"
+      },
+      "hyperdrive": [{ "binding": "HYPERDRIVE", "id": "0272574e5f9e4739957b44030eafb634" }],
+      "durable_objects": { "bindings": [{ "name": "USER_STATE", "class_name": "UserState" }] },
+      "workflows": [{ "name": "purchase-orders-step-21-staging", "binding": "PO_WORKFLOW", "class_name": "PurchaseOrderWorkflow" }],
+      // Its OWN sign-in database (step 18's staging one): staging accounts never exist in production.
+      "d1_databases": [
+        { "binding": "DB", "database_name": "learn-mcp-step-18-staging-auth", "database_id": "4bddebf9-2ec8-448f-b882-ca222458ba39", "migrations_dir": "migrations" }
+      ]
+    }
+  }
+  // Secrets (never in this file): BETTER_AUTH_SECRET, STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET.
+}

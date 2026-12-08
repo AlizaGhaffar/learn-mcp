@@ -2,7 +2,7 @@
 
 **Live MCP URL:** https://learn-mcp-step-15.alizaghaffar.workers.dev/mcp (deployed 8 Dec 2026, version 8b2ab490)
 
-**Defence video (milestone 4, steps 11–15):** _to record_
+**Defence video (milestone 4, steps 11–15):** https://youtu.be/Zn9Q9QoHc5Q
 
 ## What I built
 

@@ -1,0 +1,144 @@
+# Step 21 (capstone, Stockroom Inventory): test → staging → evals on staging → (your approval) → production.
+#
+# - Every push that touches step 21 runs the type-check and the whole test suite: the Worker
+#   (sign-in, tool list, billing gate, PO draft object), the widgets, and Postgres (migrations,
+#   least privilege, the cross-tenant data matrix, purchasing rules, the eval grader).
+# - A push to main then deploys to STAGING and runs the 25 tool-selection evals against it with a
+#   90% gate, IF the repository has an ANTHROPIC_API_KEY secret (they cost a little per run).
+# - Production deploys only after that AND a person approves (the "production" environment has a
+#   required reviewer).
+#
+# Secrets (repository Settings → Secrets and variables → Actions), typed in by the owner:
+#   CLOUDFLARE_API_TOKEN   Workers, D1, Workflows, Durable Objects and Hyperdrive access
+#   CLOUDFLARE_ACCOUNT_ID  the account id
+#   ANTHROPIC_API_KEY      optional, for the eval gate
+# Without CLOUDFLARE_API_TOKEN the deploy jobs are SKIPPED (not failed) and I deploy by hand.
+name: step-21 release
+
+on:
+  push:
+    paths: ["step-21-capstone-mcp-app/**", ".github/workflows/step-21-release.yml"]
+  pull_request:
+    paths: ["step-21-capstone-mcp-app/**"]
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: step-21-release-${{ github.ref }}
+  cancel-in-progress: false
+
+defaults:
+  run:
+    working-directory: step-21-capstone-mcp-app
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: step-21-capstone-mcp-app/package-lock.json
+      - run: npm ci
+      - name: Type-check
+        run: npm run typecheck
+      - name: Cross-tenant isolation and least privilege (Postgres)
+        run: npx vitest run --project db test-db/inventory.test.ts
+      - name: All tests (Worker, widgets, Postgres)
+        run: npm test
+
+  secrets-check:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: .
+    outputs:
+      has_cloudflare: ${{ steps.check.outputs.has_cloudflare }}
+    steps:
+      - id: check
+        env:
+          TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          if [ -n "$TOKEN" ]; then echo "has_cloudflare=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "has_cloudflare=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::No CLOUDFLARE_API_TOKEN secret yet: deploy jobs are skipped, tests still ran."
+          fi
+
+  deploy-staging:
+    needs: [test, secrets-check]
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && needs.secrets-check.outputs.has_cloudflare == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: staging
+      url: https://learn-mcp-step-21-staging.alizaghaffar.workers.dev/mcp
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: step-21-capstone-mcp-app/package-lock.json
+      - run: npm ci
+      - name: Sign-in database migrations (staging)
+        run: npm run db:auth:staging
+      - name: Deploy to staging
+        run: npm run deploy:staging
+
+  evals-staging:
+    needs: deploy-staging
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: step-21-capstone-mcp-app/package-lock.json
+      - run: npm ci
+      - name: Tool-selection evals against staging (gate 90%)
+        run: |
+          if [ -z "$ANTHROPIC_API_KEY" ]; then
+            echo "::notice::No ANTHROPIC_API_KEY secret: evals skipped (they cost a little per run)."
+            exit 0
+          fi
+          npm run evals -- --server https://learn-mcp-step-21-staging.alizaghaffar.workers.dev/mcp --min-pass 0.9
+
+  deploy-production:
+    needs: [evals-staging]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: production
+      url: https://learn-mcp-step-21.alizaghaffar.workers.dev/mcp
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: step-21-capstone-mcp-app/package-lock.json
+      - run: npm ci
+      - name: Deploy to production
+        run: npm run deploy
+      - name: Smoke check (the server answers, and refuses a call with no token)
+        working-directory: .
+        run: |
+          code=$(curl -s -o /dev/null -w "%{http_code}" -X POST https://learn-mcp-step-21.alizaghaffar.workers.dev/mcp)
+          echo "POST /mcp without a token → $code"
+          test "$code" = "401"

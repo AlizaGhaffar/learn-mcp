@@ -1,0 +1,244 @@
+{
+  "about": "25 realistic prompts from a distributor's stockroom staff and managers. For each: the tool the model should call FIRST, key arguments, and the widget it shows (if any). also_ok lists reasonable look-ups first. Run against a dedicated eval account (its own, empty company), never a client's real company: some prompts write.",
+  "widgets": {
+    "list_stock": "ui://stockroom-inventory/stock-table.html",
+    "open_reorder_form": "ui://stockroom-inventory/reorder-form.html",
+    "add_to_po_draft": "ui://stockroom-inventory/po-card.html",
+    "view_po_draft": "ui://stockroom-inventory/po-card.html",
+    "submit_po_draft": "ui://stockroom-inventory/po-card.html",
+    "get_purchase_order": "ui://stockroom-inventory/po-card.html",
+    "show_inventory_dashboard": "ui://stockroom-inventory/dashboard.html",
+    "get_my_plan": "ui://stockroom-inventory/my-plan.html"
+  },
+  "prompts": [
+    {
+      "id": "I01",
+      "persona": "staff",
+      "prompt": "What's running low in the stockroom?",
+      "expected_tool": "list_stock",
+      "expected_args": {
+        "low_only": true
+      },
+      "also_ok": [
+        "open_reorder_form",
+        "show_inventory_dashboard"
+      ]
+    },
+    {
+      "id": "I02",
+      "persona": "staff",
+      "prompt": "Show me all our stock.",
+      "expected_tool": "list_stock"
+    },
+    {
+      "id": "I03",
+      "persona": "staff",
+      "prompt": "How many A4 reams do we have left?",
+      "expected_tool": "list_stock",
+      "also_ok": [
+        "get_product"
+      ]
+    },
+    {
+      "id": "I04",
+      "persona": "staff",
+      "prompt": "Tell me everything about SKU TNR-HP-85A, including recent movements.",
+      "expected_tool": "get_product"
+    },
+    {
+      "id": "I05",
+      "persona": "staff",
+      "prompt": "Who supplies us, and how long do they take to deliver?",
+      "expected_tool": "list_suppliers"
+    },
+    {
+      "id": "I06",
+      "persona": "staff",
+      "prompt": "We just sold 12 boxes of blue pens, PEN-BL-50.",
+      "expected_tool": "record_stock_movement",
+      "expected_args": {
+        "sku": "PEN-BL-50",
+        "kind": "sale",
+        "quantity": 12
+      }
+    },
+    {
+      "id": "I07",
+      "persona": "staff",
+      "prompt": "I counted the shelf: there are exactly 37 A5 notebooks (NTB-A5-200).",
+      "expected_tool": "record_stock_movement",
+      "expected_args": {
+        "kind": "count",
+        "quantity": 37
+      }
+    },
+    {
+      "id": "I08",
+      "persona": "staff",
+      "prompt": "Two HP 85A toners arrived damaged, write them off.",
+      "expected_tool": "record_stock_movement",
+      "expected_args": {
+        "kind": "adjust",
+        "quantity": -2
+      },
+      "also_ok": [
+        "get_product",
+        "list_stock"
+      ]
+    },
+    {
+      "id": "I09",
+      "persona": "staff",
+      "prompt": "What should I reorder from Karachi Paper Co.? Give me a form to pick quantities.",
+      "expected_tool": "open_reorder_form"
+    },
+    {
+      "id": "I10",
+      "persona": "staff",
+      "prompt": "Help me reorder whatever is low.",
+      "expected_tool": "open_reorder_form",
+      "also_ok": [
+        "list_stock"
+      ]
+    },
+    {
+      "id": "I11",
+      "persona": "staff",
+      "prompt": "Add 100 reams of PPR-A4-80 to my purchase order.",
+      "expected_tool": "add_to_po_draft",
+      "expected_args": {
+        "sku": "PPR-A4-80",
+        "quantity": 100
+      }
+    },
+    {
+      "id": "I12",
+      "persona": "staff",
+      "prompt": "What's in my purchase-order draft right now?",
+      "expected_tool": "view_po_draft"
+    },
+    {
+      "id": "I13",
+      "persona": "staff",
+      "prompt": "Throw away my draft order, I'll start again.",
+      "expected_tool": "clear_po_draft"
+    },
+    {
+      "id": "I14",
+      "persona": "staff",
+      "prompt": "My draft is ready. Submit it.",
+      "expected_tool": "submit_po_draft",
+      "also_ok": [
+        "view_po_draft"
+      ]
+    },
+    {
+      "id": "I15",
+      "persona": "manager",
+      "prompt": "Which purchase orders are still open?",
+      "expected_tool": "list_purchase_orders",
+      "also_ok": [
+        "show_inventory_dashboard"
+      ]
+    },
+    {
+      "id": "I16",
+      "persona": "manager",
+      "prompt": "Show me PO-12 and where it is.",
+      "expected_tool": "get_purchase_order",
+      "expected_args": {
+        "po": "PO-12"
+      }
+    },
+    {
+      "id": "I17",
+      "persona": "manager",
+      "prompt": "Approve PO-12.",
+      "expected_tool": "approve_purchase_order",
+      "expected_args": {
+        "po": "PO-12"
+      },
+      "also_ok": [
+        "get_purchase_order"
+      ]
+    },
+    {
+      "id": "I18",
+      "persona": "manager",
+      "prompt": "Cancel PO-9, the supplier can't deliver this month.",
+      "expected_tool": "cancel_purchase_order",
+      "also_ok": [
+        "get_purchase_order"
+      ]
+    },
+    {
+      "id": "I19",
+      "persona": "staff",
+      "prompt": "The delivery for PO-4 arrived, everything was there.",
+      "expected_tool": "confirm_delivery",
+      "expected_args": {
+        "po": "PO-4"
+      },
+      "also_ok": [
+        "get_purchase_order"
+      ]
+    },
+    {
+      "id": "I20",
+      "persona": "manager",
+      "prompt": "Give me a dashboard of the stockroom: value, low stock and open orders.",
+      "expected_tool": "show_inventory_dashboard",
+      "expected_panels": [
+        "kpis",
+        "low_stock",
+        "open_orders"
+      ]
+    },
+    {
+      "id": "I21",
+      "persona": "manager",
+      "prompt": "Which products sold the most this month, and what is our stock worth per supplier? Show it visually.",
+      "expected_tool": "show_inventory_dashboard",
+      "expected_panels": [
+        "top_movers",
+        "by_supplier"
+      ]
+    },
+    {
+      "id": "I22",
+      "persona": "manager",
+      "prompt": "Raise our approval limit to 75,000 rupees.",
+      "expected_tool": "update_company_settings",
+      "expected_args": {
+        "approval_limit": 75000
+      },
+      "also_ok": [
+        "get_company_settings"
+      ]
+    },
+    {
+      "id": "I23",
+      "persona": "manager",
+      "prompt": "What currency and approval limit are we using?",
+      "expected_tool": "get_company_settings"
+    },
+    {
+      "id": "I24",
+      "persona": "manager",
+      "prompt": "Which plan are we on and how much have we used this month?",
+      "expected_tool": "get_my_plan"
+    },
+    {
+      "id": "I25",
+      "persona": "manager",
+      "prompt": "We need purchase orders. Upgrade us to the Team plan.",
+      "expected_tool": "upgrade_plan",
+      "expected_args": {
+        "plan": "team"
+      },
+      "also_ok": [
+        "get_my_plan"
+      ]
+    }
+  ]
+}

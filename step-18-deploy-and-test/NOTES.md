@@ -51,7 +51,7 @@ The account I connected with belongs to a **new company with no orders**, so bot
 
 ## Defence video (milestone 5, steps 16–18)
 
-_To record._
+https://youtu.be/EMTBJhkvVx8
 
 ## What I would do differently next time
 
