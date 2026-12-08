@@ -1,0 +1,143 @@
+# Step 18: test → staging → checks on staging → (your approval) → production.
+#
+# - Every push that touches step 18 runs the whole test suite (as in step 17).
+# - A push to main then deploys to STAGING and runs, against the live staging Worker:
+#     * the cross-tenant isolation check (npm run test:staging: two throwaway companies), and
+#     * the step 17 tool-selection evals with a pass-rate gate, IF the repository has an
+#       ANTHROPIC_API_KEY secret (they cost a little per run; without the secret they're skipped).
+# - Production deploys only after both pass AND a person approves: the "production"
+#   environment has a required reviewer (repository Settings → Environments → production).
+#
+# Secrets (repository Settings → Secrets and variables → Actions), typed in by the owner:
+#   CLOUDFLARE_API_TOKEN   a token with Workers, D1, KV, Queues, Workflows and Hyperdrive access
+#   CLOUDFLARE_ACCOUNT_ID  the account id (not secret, but kept with the token)
+#   ANTHROPIC_API_KEY      optional, for the eval gate
+name: step-18 release
+
+on:
+  push:
+    paths: ["step-18-deploy-and-test/**", ".github/workflows/step-18-release.yml"]
+  pull_request:
+    paths: ["step-18-deploy-and-test/**"]
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+# One release at a time: a newer push waits instead of racing an older deploy.
+concurrency:
+  group: step-18-release-${{ github.ref }}
+  cancel-in-progress: false
+
+defaults:
+  run:
+    working-directory: step-18-deploy-and-test
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: step-18-deploy-and-test/package-lock.json
+      - run: npm ci
+      - name: Type-check
+        run: npm run typecheck
+      - name: Cross-tenant isolation suite
+        run: npx vitest run tests/tenancy
+      - name: All tests (unit, integration over MCP, widgets, Postgres)
+        run: npm test
+      - name: Retrieval question set (step 08 baseline)
+        run: npm run eval:retrieval -- --ci
+
+  deploy-staging:
+    needs: test
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: staging
+      url: https://learn-mcp-step-18-staging.alizaghaffar.workers.dev/mcp
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: step-18-deploy-and-test/package-lock.json
+      - run: npm ci
+      - name: Sign-in database migrations (staging)
+        run: npm run db:auth:staging
+      - name: Deploy to staging
+        run: npm run deploy:staging
+
+  check-staging:
+    needs: deploy-staging
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: step-18-deploy-and-test/package-lock.json
+      - run: npm ci
+      - name: Live cross-tenant check against staging
+        run: npm run test:staging
+
+  evals-staging:
+    needs: deploy-staging
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: step-18-deploy-and-test/package-lock.json
+      - run: npm ci
+      - name: Tool-selection evals against staging (gate 90%)
+        run: |
+          if [ -z "$ANTHROPIC_API_KEY" ]; then
+            echo "::notice::No ANTHROPIC_API_KEY secret: evals skipped (they cost a little per run)."
+            exit 0
+          fi
+          npm run evals -- --server https://learn-mcp-step-18-staging.alizaghaffar.workers.dev/mcp --min-pass 0.9
+
+  deploy-production:
+    needs: [check-staging, evals-staging]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # The required reviewer on this environment is the manual approval.
+    environment:
+      name: production
+      url: https://learn-mcp-step-18.alizaghaffar.workers.dev/mcp
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: step-18-deploy-and-test/package-lock.json
+      - run: npm ci
+      - name: Deploy to production
+        run: npm run deploy:production
+      - name: Smoke check (the server answers, and refuses a call with no token)
+        run: |
+          code=$(curl -s -o /dev/null -w "%{http_code}" -X POST https://learn-mcp-step-18.alizaghaffar.workers.dev/mcp)
+          echo "POST /mcp without a token → $code"
+          test "$code" = "401"

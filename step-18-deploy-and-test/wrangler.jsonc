@@ -1,0 +1,111 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Step 18: THREE environments from one file.
+  //   dev        → `npm run dev` (wrangler dev): local Worker, local D1/KV/queues, .dev.vars.
+  //   staging    → `npm run deploy:staging` (env.staging below): Worker learn-mcp-step-18-staging,
+  //                its OWN sign-in database, Neon database, KV, queues, Workflow and Durable Objects.
+  //   production → `npm run deploy:production` (the top level): Worker learn-mcp-step-18.
+  // Bindings are NOT inherited by an environment in Wrangler, so env.staging lists every one
+  // again: nothing (no tenant data, settings, queue or sign-in) is shared between the two.
+  "name": "learn-mcp-step-18",
+  "main": "src/index.ts",
+  // The step was created on 2026-12-08, but the pinned Workers runtime (wrangler 4.169.1)
+  // supports dates up to 2026-12-04 only, so that is the newest date it can run. Node.js
+  // compatibility is on by default from 2026-08-04, so no nodejs_compat flag is needed.
+  "compatibility_date": "2026-12-04",
+  // Step 17: Workers Logs and automatic traces, all requests sampled.
+  "observability": {
+    "enabled": true,
+    "logs": { "enabled": true, "invocation_logs": true, "head_sampling_rate": 1 },
+    "traces": { "enabled": true, "head_sampling_rate": 1 }
+  },
+  // Durable Object class migrations apply to every environment (each environment still gets
+  // its own, separate Durable Object namespace: staging users never share state with production).
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["UserState"] }],
+
+  // ───────────────────────── PRODUCTION (top level) ─────────────────────────
+  "vars": {
+    // Public origin. Locally, .dev.vars overrides it with http://localhost:8787.
+    // No custom domain: that needs a domain on the Cloudflare account (paid). With one, add
+    // "routes": [{ "pattern": "mcp.example.com", "custom_domain": true }] and change BASE_URL.
+    "BASE_URL": "https://learn-mcp-step-18.alizaghaffar.workers.dev"
+  },
+  // Business data: Neon Postgres through Hyperdrive, logging in as the least-privilege role
+  // stockroom_app, query caching OFF. Production shares the step-13 branch and step 14's two
+  // configs with steps 14 to 17 (free plan: 10 branches and 10 configs).
+  "hyperdrive": [
+    // learn-mcp-step-14 → database neondb (shared tier).
+    { "binding": "HYPERDRIVE", "id": "9f096c11ad6a40d08de2c13c06dee314" },
+    // learn-mcp-step-14-enterprise → database enterprise (the enterprise tier's own database).
+    { "binding": "HYPERDRIVE_ENTERPRISE", "id": "ac840989378542fba7a3ac781ff11141" }
+  ],
+  "ai": { "binding": "AI" },
+  // Per-company settings cache (keys org:<orgId>:settings). npx wrangler kv namespace create SETTINGS-step-18
+  "kv_namespaces": [{ "binding": "SETTINGS", "id": "412a9741867741bcbd4d684d32a51790" }],
+  "durable_objects": { "bindings": [{ "name": "USER_STATE", "class_name": "UserState" }] },
+  // Queues: one consumer Worker per queue, so each environment has its own three.
+  "queues": {
+    "producers": [
+      { "binding": "ORDER_IMPORTS", "queue": "order-imports-step-18" },
+      { "binding": "EVENTS", "queue": "events-step-18" }
+    ],
+    "consumers": [
+      { "queue": "order-imports-step-18", "max_batch_size": 5, "max_batch_timeout": 5, "max_retries": 3, "retry_delay": 10, "dead_letter_queue": "order-imports-dlq-step-18", "max_concurrency": 2 },
+      { "queue": "events-step-18", "max_batch_size": 10, "max_batch_timeout": 2, "max_retries": 3, "max_concurrency": 2 },
+      { "queue": "order-imports-dlq-step-18", "max_batch_size": 5, "max_batch_timeout": 5, "max_retries": 3 }
+    ]
+  },
+  "workflows": [{ "name": "sales-report-step-18", "binding": "SALES_REPORT", "class_name": "SalesReportWorkflow" }],
+  // Sign-in data: SHARED with steps 14 to 17 (free plan: 10 D1 databases). Each Worker keeps
+  // its own sign-in keys (worker_jwks) and its tokens only work on its own /mcp.
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "learn-mcp-step-14-auth",
+      "database_id": "ae821480-c0b8-41c4-86c5-a1b8527288ce",
+      "migrations_dir": "migrations"
+    }
+  ],
+  // Secret (never in this file): BETTER_AUTH_SECRET, per environment:
+  //   npx wrangler secret put BETTER_AUTH_SECRET                 (production)
+  //   npx wrangler secret put BETTER_AUTH_SECRET --env staging   (staging, a DIFFERENT value)
+
+  "env": {
+    // ───────────────────────── STAGING ─────────────────────────
+    "staging": {
+      "name": "learn-mcp-step-18-staging",
+      "vars": { "BASE_URL": "https://learn-mcp-step-18-staging.alizaghaffar.workers.dev" },
+      // Its own Neon DATABASE (stockroom_staging on the step-13 branch: no free branch is left),
+      // through its own Hyperdrive config. Staging has no enterprise tier, so both bindings
+      // point at the same staging database.
+      "hyperdrive": [
+        { "binding": "HYPERDRIVE", "id": "0272574e5f9e4739957b44030eafb634" },
+        { "binding": "HYPERDRIVE_ENTERPRISE", "id": "0272574e5f9e4739957b44030eafb634" }
+      ],
+      "ai": { "binding": "AI" },
+      "kv_namespaces": [{ "binding": "SETTINGS", "id": "d0f0786b2277401790aa614327df797e" }],
+      "durable_objects": { "bindings": [{ "name": "USER_STATE", "class_name": "UserState" }] },
+      "queues": {
+        "producers": [
+          { "binding": "ORDER_IMPORTS", "queue": "order-imports-step-18-staging" },
+          { "binding": "EVENTS", "queue": "events-step-18-staging" }
+        ],
+        "consumers": [
+          { "queue": "order-imports-step-18-staging", "max_batch_size": 5, "max_batch_timeout": 5, "max_retries": 3, "retry_delay": 10, "dead_letter_queue": "order-imports-dlq-step-18-staging", "max_concurrency": 2 },
+          { "queue": "events-step-18-staging", "max_batch_size": 10, "max_batch_timeout": 2, "max_retries": 3, "max_concurrency": 2 },
+          { "queue": "order-imports-dlq-step-18-staging", "max_batch_size": 5, "max_batch_timeout": 5, "max_retries": 3 }
+        ]
+      },
+      "workflows": [{ "name": "sales-report-step-18-staging", "binding": "SALES_REPORT", "class_name": "SalesReportWorkflow" }],
+      // Its OWN sign-in database: staging accounts and companies never exist in production.
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "learn-mcp-step-18-staging-auth",
+          "database_id": "4bddebf9-2ec8-448f-b882-ca222458ba39",
+          "migrations_dir": "migrations"
+        }
+      ]
+    }
+  }
+}
