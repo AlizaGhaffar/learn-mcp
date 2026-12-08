@@ -1,0 +1,109 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "learn-mcp-step-17",
+  "main": "src/index.ts",
+  // The step was created on 2026-12-08, but the pinned Workers runtime (wrangler 4.169.1)
+  // supports dates up to 2026-12-04 only, so that is the newest date it can run. Node.js
+  // compatibility is on by default from 2026-08-04, so no nodejs_compat flag is needed.
+  "compatibility_date": "2026-12-04",
+  // Step 17: Workers Logs (every console line, searchable) and automatic traces (each binding
+  // call as a span), all requests sampled: the free plan's volume is far above this server's.
+  "observability": {
+    "enabled": true,
+    "logs": { "enabled": true, "invocation_logs": true, "head_sampling_rate": 1 },
+    "traces": { "enabled": true, "head_sampling_rate": 1 }
+  },
+  "vars": {
+    // Public origin. Locally, .dev.vars overrides it with http://localhost:8787.
+    "BASE_URL": "https://learn-mcp-step-17.alizaghaffar.workers.dev"
+  },
+  // Business data: Neon Postgres through Hyperdrive. Steps 14 to 21 SHARE the step-13 branch
+  // and step 14's two Hyperdrive configs (the free plan allows 10 branches and 10 configs,
+  // all in use; a config can be bound by many Workers). Later steps add only new tables. Logging in as
+  // the least-privilege connector role stockroom_app. Query caching is OFF (created
+  // with --caching-disabled): a cache doesn't see app.tenant_id, so it could hand one
+  // company's cached rows to another.
+  "hyperdrive": [
+    {
+      "binding": "HYPERDRIVE",
+      // learn-mcp-step-14 → database neondb (shared tier), user stockroom_app, caching disabled.
+      "id": "9f096c11ad6a40d08de2c13c06dee314"
+    },
+    {
+      // The ENTERPRISE tier's own database ("enterprise" on the step-13 branch).
+      "binding": "HYPERDRIVE_ENTERPRISE",
+      // learn-mcp-step-14-enterprise → database enterprise, user stockroom_app, caching disabled.
+      "id": "ac840989378542fba7a3ac781ff11141"
+    }
+  ],
+  // Workers AI, for bge-m3 embeddings (1,024 numbers per text).
+  "ai": { "binding": "AI" },
+  // Per-company settings cache: keys are always org:<orgId>:settings (tenantKey).
+  // Created with: npx wrangler kv namespace create SETTINGS-step-17
+  "kv_namespaces": [{ "binding": "SETTINGS", "id": "386e61ccb779442e9f4fffbb95333ee6" }],
+  // Step 11: one UserState Durable Object per signed-in user (draft order + rate limit).
+  "durable_objects": { "bindings": [{ "name": "USER_STATE", "class_name": "UserState" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["UserState"] }],
+  // Step 12: bulk order imports. This ONE Worker both sends to the queue (producer,
+  // from bulk_import_orders) and receives from it (consumer, the queue() handler in
+  // src/index.ts). Each step has its OWN queues: a queue has only one consumer Worker,
+  // so sharing one with a later step would let that step's Worker steal these messages.
+  // Created with:
+  //   npx wrangler queues create order-imports-step-17
+  //   npx wrangler queues create order-imports-dlq-step-17
+  "queues": {
+    "producers": [
+      { "binding": "ORDER_IMPORTS", "queue": "order-imports-step-17" },
+      // Step 15: one message per saved order, so a slow event never holds up create_order.
+      //   npx wrangler queues create events-step-17
+      { "binding": "EVENTS", "queue": "events-step-17" }
+    ],
+    "consumers": [
+      {
+        "queue": "order-imports-step-17",
+        // Up to 5 messages (5 × 50 rows) per call to queue(), or whatever arrived within 5 s.
+        "max_batch_size": 5,
+        "max_batch_timeout": 5,
+        // A message that throws is tried 3 more times, 10 s apart, then moved to the DLQ.
+        "max_retries": 3,
+        "retry_delay": 10,
+        "dead_letter_queue": "order-imports-dlq-step-17",
+        // At most 2 consumers at once, so a big import can't open many Neon connections.
+        "max_concurrency": 2
+      },
+      {
+        // Step 15: the events consumer. A failing message is retried 3 times, then dropped
+        // (an event is a notice, not a record: the order itself is already saved).
+        "queue": "events-step-17",
+        "max_batch_size": 10,
+        "max_batch_timeout": 2,
+        "max_retries": 3,
+        "max_concurrency": 2
+      },
+      {
+        // The dead-letter queue's consumer only RECORDS that those rows failed.
+        "queue": "order-imports-dlq-step-17",
+        "max_batch_size": 5,
+        "max_batch_timeout": 5,
+        "max_retries": 3
+      }
+    ]
+  },
+  // Step 13: the year-end sales report as a Cloudflare Workflow (durable steps, waits for
+  // approval). Defined in src/report-workflow.ts and bound here, in the SAME Worker that
+  // serves /mcp, so the tools start it and check on it. The name is per step, like the queues.
+  "workflows": [{ "name": "sales-report-step-17", "binding": "SALES_REPORT", "class_name": "SalesReportWorkflow" }],
+  // Auth data only: users, sessions, companies, members, OAuth clients and tokens.
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "learn-mcp-step-14-auth",
+      // SHARED with step 14 (free plan: 10 D1 databases): one sign-in for steps 14 to 21.
+      // Each step's tokens are still only valid on its own /mcp (the audience is checked).
+      "database_id": "ae821480-c0b8-41c4-86c5-a1b8527288ce",
+      "migrations_dir": "migrations"
+    }
+  ]
+  // Secret (never in this file): BETTER_AUTH_SECRET — `npx wrangler secret put BETTER_AUTH_SECRET`,
+  // and in .dev.vars for local development.
+}

@@ -1,0 +1,39 @@
+# CI for step 17: the WHOLE test suite on every push that touches the step, including the
+# cross-tenant isolation suite (tests/tenancy) in the Workers runtime and on Postgres (PGlite).
+# It needs no secrets and no network beyond npm: worker tests use a local D1 and never reach
+# Neon, and the policy search uses the deterministic test embedder.
+name: step-17 tests
+
+on:
+  push:
+    paths: ["step-17-testing-and-observability/**", ".github/workflows/step-17-tests.yml"]
+  pull_request:
+    paths: ["step-17-testing-and-observability/**"]
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: step-17-testing-and-observability
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: step-17-testing-and-observability/package-lock.json
+      - run: npm ci
+      - name: Type-check
+        run: npm run typecheck
+      - name: Cross-tenant isolation suite
+        run: npx vitest run tests/tenancy
+      - name: All tests (unit, integration over MCP, widgets, Postgres)
+        run: npm test
+      - name: Retrieval question set (step 08 baseline)
+        run: npm run eval:retrieval -- --ci

@@ -1,0 +1,41 @@
+{
+  "about": "Step 17: 30 realistic prompts from Stockroom's sales manager (an admin) and sales staff (members). For each: the tool the model should call FIRST, the key arguments, and the widget it shows (if any). `also_ok` lists other first calls that are reasonable (e.g. looking something up before acting). Run against a DEDICATED eval account (its own company), never a client's real company: some prompts write.",
+  "widgets": {
+    "list_orders": "ui://stockroom/orders-table.html",
+    "get_sales_summary": "ui://stockroom/sales-chart.html",
+    "open_order_form": "ui://stockroom/order-form.html",
+    "generate_sales_report": "ui://stockroom/task-status.html"
+  },
+  "prompts": [
+    { "id": "E01", "persona": "manager", "prompt": "How did sales go each month this year? Show me a chart.", "expected_tool": "get_sales_summary", "expected_args": { "group_by": "month" } },
+    { "id": "E02", "persona": "manager", "prompt": "Which products bring in the most revenue?", "expected_tool": "get_sales_summary", "expected_args": { "group_by": "product" }, "also_ok": ["answer_business_question"] },
+    { "id": "E03", "persona": "manager", "prompt": "Who are our top customers by sales?", "expected_tool": "get_sales_summary", "expected_args": { "group_by": "customer" }, "also_ok": ["answer_business_question"] },
+    { "id": "E04", "persona": "staff", "prompt": "Show me the orders from last week.", "expected_tool": "list_orders" },
+    { "id": "E05", "persona": "staff", "prompt": "List all orders for Quetta Mart.", "expected_tool": "list_orders", "expected_args": { "customer": "Quetta Mart" } },
+    { "id": "E06", "persona": "staff", "prompt": "I want to enter a new order, give me the form.", "expected_tool": "open_order_form" },
+    { "id": "E07", "persona": "staff", "prompt": "Create an order for Quetta Mart: 2 Cooking Oil 5L.", "expected_tool": "create_order", "also_ok": ["find_products"] },
+    { "id": "E08", "persona": "staff", "prompt": "Start a draft order for Lahore Traders with 3 Basmati Rice 5kg, I'll add more later.", "expected_tool": "add_to_draft" },
+    { "id": "E09", "persona": "staff", "prompt": "What's in my draft order right now?", "expected_tool": "view_draft" },
+    { "id": "E10", "persona": "staff", "prompt": "My draft is ready, place the order.", "expected_tool": "submit_draft", "also_ok": ["view_draft"] },
+    { "id": "E11", "persona": "staff", "prompt": "Throw away my draft order.", "expected_tool": "clear_draft", "also_ok": ["view_draft"] },
+    { "id": "E12", "persona": "staff", "prompt": "Do we have anything for frying? I need a product suggestion.", "expected_tool": "find_products" },
+    { "id": "E13", "persona": "staff", "prompt": "What is our returns policy for damaged goods?", "expected_tool": "search_sales_policy" },
+    { "id": "E14", "persona": "staff", "prompt": "Can I give a 15% discount to a new customer?", "expected_tool": "search_sales_policy" },
+    { "id": "E15", "persona": "manager", "prompt": "Which tables does our sales database have?", "expected_tool": "describe_schema" },
+    { "id": "E16", "persona": "manager", "prompt": "Who works in my company and what are their roles?", "expected_tool": "list_company_members" },
+    { "id": "E17", "persona": "manager", "prompt": "Invite sana@example.com to the company as a member.", "expected_tool": "invite_member", "expected_args": { "email": "sana@example.com" } },
+    { "id": "E18", "persona": "manager", "prompt": "Remove bilal@example.com from my company.", "expected_tool": "remove_member", "expected_args": { "email": "bilal@example.com" }, "also_ok": ["list_company_members"] },
+    { "id": "E19", "persona": "manager", "prompt": "What are my company's settings, like currency and sales threshold?", "expected_tool": "get_company_settings" },
+    { "id": "E20", "persona": "manager", "prompt": "Set our monthly sales threshold to PKR 500,000.", "expected_tool": "update_company_settings" },
+    { "id": "E21", "persona": "manager", "prompt": "Show me our company playbook.", "expected_tool": "get_company_playbook" },
+    { "id": "E22", "persona": "manager", "prompt": "Update the playbook's sales target to 'PKR 2M per month'.", "expected_tool": "update_company_playbook" },
+    { "id": "E23", "persona": "manager", "prompt": "Add a delivery policy: 1. Free delivery above PKR 20,000. 2. Delivery within 3 days in Karachi.", "expected_tool": "add_policy_document" },
+    { "id": "E24", "persona": "manager", "prompt": "Import these past orders: order_ref,date,customer,product,quantity,unit_price\nSO-OLD-1,2026-01-05,Quetta Mart,Sugar 5kg,4,1450", "expected_tool": "bulk_import_orders" },
+    { "id": "E25", "persona": "manager", "prompt": "Generate a sales report for the last 6 months starting 2026-06.", "expected_tool": "generate_sales_report", "also_ok": ["start_sales_report"] },
+    { "id": "E26", "persona": "manager", "prompt": "Is my report rpt-demo ready yet?", "expected_tool": "get_report_status" },
+    { "id": "E27", "persona": "manager", "prompt": "Any new events in my company?", "expected_tool": "list_recent_events" },
+    { "id": "E28", "persona": "staff", "prompt": "Only tell me about new orders from now on, not sales thresholds.", "expected_tool": "subscribe_events" },
+    { "id": "E29", "persona": "staff", "prompt": "Which companies do I belong to?", "expected_tool": "list_my_companies" },
+    { "id": "E30", "persona": "manager", "prompt": "Which month had the highest average order value?", "expected_tool": "answer_business_question", "also_ok": ["get_sales_summary"] }
+  ]
+}

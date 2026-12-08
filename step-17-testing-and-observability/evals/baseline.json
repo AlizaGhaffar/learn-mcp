@@ -1,0 +1,8 @@
+{
+  "embedder": "test",
+  "threshold": 0.3,
+  "found_in_top3": 9,
+  "answerable": 10,
+  "correct_abstentions": 2,
+  "off_topic": 2
+}

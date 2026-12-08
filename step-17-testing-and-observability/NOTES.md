@@ -1,0 +1,50 @@
+# Step 17: Testing and Observability — Notes
+
+**Live MCP URL:** https://learn-mcp-step-17.alizaghaffar.workers.dev/mcp (deployed 8 Dec 2026, version 1a5b5c38)
+
+## What I built
+
+The step 16 server, with its tests run in CI, a tool-selection eval set, and structured logs and traces. Where to look when something breaks: [OBSERVABILITY.md](OBSERVABILITY.md). The threat model from step 16 is kept in [SECURITY.md](SECURITY.md).
+
+### Tests (`npm test`, 335)
+
+| Kind | What it catches that the others don't | Where |
+| --- | --- | --- |
+| **Unit** (Node) | Logic errors in one function, fast: the confirmation seal, the event ids, the report periods, the eval grader, spans | `tests/**/*.node.test.ts`, `tests/**/*.db.test.ts`, `test-db/` |
+| **Database** (real Postgres in WebAssembly, PGlite) | SQL and row-level security mistakes: the migrations, 1NF to 3NF, each company sees only its rows | `test-db/`, `tests/**/*.db.test.ts` |
+| **Integration over MCP** (Workers runtime) | Wiring: real sign-in (OAuth), `tools/list`, tool calls, Durable Objects, Queues, Workflows, Tasks, Events, confirmations, logs | `test/`, `tests/**/*.worker.test.ts` |
+| **Isolation** | One company or user seeing or changing another's data | `tests/tenancy/` (both runtimes), plus the isolation cases in every later folder |
+| **Widgets** | A screen that renders wrong from a tool result | `test-widgets/` |
+| **Evals** (a real model) | The model picking the wrong tool, or no tool, for a realistic prompt: something no code test can see | `evals/` |
+
+### CI
+
+`.github/workflows/step-17-tests.yml` runs on every push that touches this step: type-check, then the **cross-tenant suite** on its own, then all tests, then the step 8 retrieval question set. No secrets needed (the worker tests use a local D1 and never reach Neon).
+
+### Evals (`evals/`)
+
+- `tool-selection.json`: **30 prompts** from a sales manager (admin) and sales staff, each with the expected first tool, key arguments and widget. A test checks every tool named there really exists in `tools/list` and each widget tool points at its screen, so a renamed tool fails CI.
+- `npm run evals` (`scripts/run-evals.ts`): signs up a **throwaway eval user** through the real OAuth flow (random email and password, never stored, its own empty company, so the writes in the set touch no real company), sends each prompt to the Claude API with this server attached through the **MCP connector**, grades the tools it called (`evals/grade.ts`, unit-tested) and writes `evals/results/automated-<date>.md`. It needs Claude API credentials and costs a little per run.
+- `evals/results/manual.md`: a manual pass of 10 of the prompts in Claude and ChatGPT.
+
+### Observability
+
+- **One JSON line per tool call** (tool, user, company, role, request id, argument names, outcome, `error_type`, duration). Never argument values, results or tokens. Tested.
+- **Spans** (`src/trace.ts`) around every database transaction (`db.tx`), queue send (`queue.send`) and Workflow start (`workflow.create`), tied to the request id through AsyncLocalStorage, logging only the error's kind. Tested.
+- **Workers Logs and automatic traces** on for every request (`observability` in `wrangler.jsonc`).
+
+## Shared resources (free plan)
+
+Like steps 14 to 16: the `step-13` Neon branch (no new branch: all 10 free branches are used), step 14's two Hyperdrive configs, and step 14's sign-in database with this Worker's own sign-in keys. Own KV namespace, queues (`order-imports-step-17`, its DLQ, `events-step-17`) and Workflow (`sales-report-step-17`). No Neon migration.
+
+## Verified (8 Dec 2026, local)
+
+- `npm run typecheck` passes. `npm test` **335/335**: the 321 from step 16 plus **14** new (7 for the eval set and grader, 7 for logs and spans). `npm run eval:retrieval -- --ci`: 9/10 found, 2/2 abstentions, not below the baseline.
+
+## Live test
+
+_To fill after deploying: CI run, eval results, a trace of a tool call from Claude or ChatGPT._
+
+## What I would do differently next time
+
+_To fill in._
