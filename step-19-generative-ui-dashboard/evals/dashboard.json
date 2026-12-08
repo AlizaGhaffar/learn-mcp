@@ -1,0 +1,31 @@
+{
+  "about": "Step 19: 20 realistic dashboard intents. For each: the tool the model should call FIRST, the widget it shows, and for show_dashboard the panels that MUST be in the screen (expected_panels; more panels are allowed). Run with: npm run evals -- --set evals/dashboard.json",
+  "widgets": {
+    "show_dashboard": "ui://stockroom/dashboard.html",
+    "get_sales_summary": "ui://stockroom/sales-chart.html",
+    "list_orders": "ui://stockroom/orders-table.html",
+    "open_order_form": "ui://stockroom/order-form.html"
+  },
+  "prompts": [
+    { "id": "D01", "persona": "manager", "prompt": "How did we do last quarter? Give me the big picture.", "expected_tool": "show_dashboard", "expected_panels": ["kpis"] },
+    { "id": "D02", "persona": "manager", "prompt": "Show me last quarter's sales forecast.", "expected_tool": "show_dashboard", "expected_panels": ["forecast"] },
+    { "id": "D03", "persona": "manager", "prompt": "Forecast our revenue for the next 3 months.", "expected_tool": "show_dashboard", "expected_panels": ["forecast"] },
+    { "id": "D04", "persona": "manager", "prompt": "How is this year going compared with the same length of time before it?", "expected_tool": "show_dashboard", "expected_panels": ["kpis"] },
+    { "id": "D05", "persona": "manager", "prompt": "Give me a dashboard for November: key numbers, who bought the most and the latest orders.", "expected_tool": "show_dashboard", "expected_panels": ["kpis", "breakdown", "recent_orders"] },
+    { "id": "D06", "persona": "manager", "prompt": "I have a board meeting. One screen with this year's revenue trend and our top 5 products.", "expected_tool": "show_dashboard", "expected_panels": ["trend", "breakdown"] },
+    { "id": "D07", "persona": "manager", "prompt": "Are we growing? Show revenue month by month this year and where it's heading.", "expected_tool": "show_dashboard", "expected_panels": ["trend", "forecast"] },
+    { "id": "D08", "persona": "manager", "prompt": "Which customers matter most to us this year, and how much did we sell overall?", "expected_tool": "show_dashboard", "expected_panels": ["kpis", "breakdown"] },
+    { "id": "D09", "persona": "staff", "prompt": "Quick snapshot of October please: revenue, number of orders and average order size.", "expected_tool": "show_dashboard", "expected_panels": ["kpis"] },
+    { "id": "D10", "persona": "manager", "prompt": "Run the monthly sales review for November.", "expected_tool": "show_dashboard", "expected_panels": ["kpis", "breakdown"], "also_ok": ["get_company_playbook"] },
+    { "id": "D11", "persona": "manager", "prompt": "What will December probably look like, and how did the last few months go?", "expected_tool": "show_dashboard", "expected_panels": ["forecast"] },
+    { "id": "D12", "persona": "manager", "prompt": "Top 10 customers this year with the latest orders under them.", "expected_tool": "show_dashboard", "expected_panels": ["breakdown", "recent_orders"] },
+    { "id": "D13", "persona": "staff", "prompt": "Show me revenue by product for September as a chart I can regroup.", "expected_tool": "get_sales_summary", "expected_args": { "group_by": "product" } },
+    { "id": "D14", "persona": "staff", "prompt": "Sales per customer this year, just the chart.", "expected_tool": "get_sales_summary", "expected_args": { "group_by": "customer" } },
+    { "id": "D15", "persona": "staff", "prompt": "List the orders from Quetta Mart.", "expected_tool": "list_orders" },
+    { "id": "D16", "persona": "staff", "prompt": "Show me all orders between 1 and 15 November, I want to page through them.", "expected_tool": "list_orders" },
+    { "id": "D17", "persona": "staff", "prompt": "I need to enter a new order now.", "expected_tool": "open_order_form" },
+    { "id": "D18", "persona": "manager", "prompt": "Compare this quarter with last quarter: revenue, orders and average order.", "expected_tool": "show_dashboard", "expected_panels": ["kpis"] },
+    { "id": "D19", "persona": "manager", "prompt": "Which month had the highest average order value?", "expected_tool": "answer_business_question" },
+    { "id": "D20", "persona": "manager", "prompt": "Make me a full sales dashboard for this year.", "expected_tool": "show_dashboard", "expected_panels": ["kpis", "trend"] }
+  ]
+}
