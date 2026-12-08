@@ -22,6 +22,10 @@ export default defineConfig(async () => {
           plugins: [
             cloudflareTest({
               wrangler: { configPath: "./wrangler.jsonc" },
+              // No remote bindings in tests: the AI binding would otherwise open a remote
+              // connection that needs a Cloudflare login, which CI doesn't have (and the
+              // tests use the deterministic test embedder anyway).
+              remoteBindings: false,
               miniflare: {
                 bindings: {
                   // Test-only values. Not real secrets: never used outside tests.
