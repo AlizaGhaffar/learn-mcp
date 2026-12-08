@@ -130,3 +130,7 @@ The form's **Place order** is the callback `create_order` through the host, so i
 ## What I would do differently next time
 
 _To fill in._
+
+## Retired from the live server (7 Dec 2026)
+
+To make room for step 14 on the free plans, I deleted this step's two Hyperdrive configs (`learn-mcp-step-09` ad2c9109…, `learn-mcp-step-09-enterprise` 7d4c45c0…). The Worker is still deployed but can no longer reach Neon, so its live URL no longer answers data questions. The code, tests, screenshots and the `step-09-done` tag are unchanged. The Neon branch `step-09` stays, because `step-10` was branched from it.

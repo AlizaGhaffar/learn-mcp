@@ -109,3 +109,5 @@ Connector *Stockroom 06 Orders* (OAuth). "Show me my latest 5 orders, then the n
 ## Retired from the live server (6 Dec 2026)
 
 To stay inside the Cloudflare free plan (at most 10 Hyperdrive configs), this step's Hyperdrive config(s) were deleted after it was tagged, screenshotted and tested in Claude and ChatGPT. The Worker and sign-in still answer at the live URL, but tools that read the database now fail. The Neon branch and its data are kept: running `npm run db:setup-connector` again in this folder recreates the config (then put the new id in `wrangler.jsonc` and redeploy).
+
+The sign-in database `learn-mcp-step-06-auth` was also deleted (7 Dec 2026) to make room for step 14 on the free plan (10 D1 databases). The code, screenshots and the `step-06-done` tag are unchanged.
