@@ -173,3 +173,9 @@ _To fill in._
 ## ChatGPT test (2 Dec 2026)
 
 Connector *Stockroom 05 Sales* (OAuth, same account as in Claude). "Explain how my sales database is designed" → ChatGPT called `describe_schema` and explained the 5 normalized tables, their keys and why 3NF beats the spreadsheet (`chatgpt.png`). "Who are my best customers?" → `answer_business_question`, a ranked top 5 led by Quetta Mart, Rs. 505,440 (`chatgpt-2.png`, `chatgpt-3.png`). ✅
+
+## Reflection
+
+**Learned:** I understood table design from 1NF to 3NF, and that the model never sends SQL: only fixed queries run.
+**Hard:** Understanding normalization was the hardest part for me. I split the tables so that each fact lives in only one place, and that is how I reached 3NF.
+**Next on my own:** I will read about normalization again in the PostgreSQL docs and in the course lesson.

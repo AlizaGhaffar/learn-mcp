@@ -134,3 +134,9 @@ _To fill in._
 ## Retired from the live server (7 Dec 2026)
 
 To make room for step 14 on the free plans, I deleted this step's two Hyperdrive configs (`learn-mcp-step-09` ad2c9109…, `learn-mcp-step-09-enterprise` 7d4c45c0…). The Worker is still deployed but can no longer reach Neon, so its live URL no longer answers data questions. The code, tests, screenshots and the `step-09-done` tag are unchanged. The Neon branch `step-09` stays, because `step-10` was branched from it.
+
+## Reflection
+
+**Learned:** The text a widget shows is data, not code, so it must be shown as plain text.
+**Hard:** In the light and dark themes the bars' lengths were wrong. And a customer named <script> had to show as plain text, to prevent XSS.
+**Next on my own:** I will read the OWASP XSS guide.

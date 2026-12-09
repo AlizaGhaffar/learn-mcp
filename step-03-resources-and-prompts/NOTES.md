@@ -97,3 +97,9 @@ _To fill in._
 ## ChatGPT test (2 Dec 2026)
 
 Connector *Stockroom 03 Resources*. The note tool worked: "Bilal at Lahore Traders asked for 30-day credit terms. Tag it credit." was saved (`chatgpt.png`). I also checked the **+** menu: the connector is listed, but **ChatGPT shows no separate resource attachment and no prompt option**, so the resource and the prompt could only be tried in Claude. This is a client-support difference, not a server fault (the step's checklist allows it).
+
+## Reflection
+
+**Learned:** Now I understand that the same data can be offered in three ways: the model runs tools, the user attaches resources, and prompts come from a menu.
+**Hard:** In client testing I hit a "Failed to attach prompt" bug, and in the tests a "Cannot perform I/O on behalf of a different request" error. The error only happened in the test runtime, not on a real Worker, so I ran that one check as a live test. The prompt bug was fixed with normalizeTag().
+**Next on my own:** I will read the rules for request context in the Cloudflare Workers docs.

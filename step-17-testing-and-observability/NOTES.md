@@ -66,3 +66,9 @@ and exited with 1, so CI would block the change even though every test still pas
 ## What I would do differently next time
 
 _To fill in._
+
+## Reflection
+
+**Learned:** Tests and evals are different things. Logs and traces show what happened in production.
+**Hard:** CI failed the first time because the AI binding only runs remotely. The automated eval needed a paid API. I set remoteBindings: false in vitest.config.ts, because the tests use the test embedder, not Workers AI.
+**Next on my own:** I will read the Cloudflare Workers observability docs.

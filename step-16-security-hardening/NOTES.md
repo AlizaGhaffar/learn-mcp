@@ -45,3 +45,9 @@ Like steps 14 and 15: the `step-13` Neon branch, step 14's two Hyperdrive config
 ## What I would do differently next time
 
 _To fill in._
+
+## Reflection
+
+**Learned:** The threat model comes first. A destructive action like delete needs a sealed confirmation first.
+**Hard:** I had to stop another company from replaying a confirmation. The same sign-in key problem came up here too. I bound the confirmation to the company so that another company can't replay it.
+**Next on my own:** I will read the MCP security best practices.

@@ -70,3 +70,9 @@ Both clients got the same numbers for the same period.
 ## What I would do differently next time
 
 _To fill in._
+
+## Reflection
+
+**Learned:** MCP Tasks are for long-running work, and they need a fallback too.
+**Hard:** If the user is removed while the task waits in input_required, the task must be cancelled. When the user is removed, the task is put into the cancelled state.
+**Next on my own:** I will read about Tasks in the MCP spec.

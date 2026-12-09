@@ -68,3 +68,9 @@ Tested in claude.ai on 2026-12-09 with the custom connector **Stockroom 20**, si
 1. **Plan and usage** (`chatgpt.png`). "What plan are we on, and how much have we used this month?" opened the **My plan and usage** widget. It showed Team, $29/month, 0 of 5,000 units, resets on 2027-01-01, so ChatGPT read the plan that the Stripe webhook set during the Claude test.
 2. **Upgrade link** (`chatgpt-2.png`). "Upgrade us to the Business plan." called `upgrade_plan`. ChatGPT showed "Checkout created" with a "Proceed to secure checkout" button for the Stripe test-mode page, and said the plan changes only after Stripe confirms payment. I did not pay, so the company stays on Team.
 3. **Confirmation before spending** (`chatgpt-3.png`). "Start the 2025 year-end sales report." made the server ask for confirmation first, showing the cost: **120 units, 2.4% of the 5,000-unit limit**. It started nothing until I answered.
+
+## Reflection
+
+**Learned:** The plan changes after payment through the webhook, not when the user comes back from the Stripe page.
+**Hard:** My first design used SECURITY DEFINER, and step 6's test failed it. A wrong queue name sent events to the wrong consumer. The Stripe page timed out, but the payment still went through via the webhook.
+**Next on my own:** I will read about webhooks and test mode in the Stripe docs.

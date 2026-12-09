@@ -107,3 +107,9 @@ _To fill in._
 ## Retired from the live server (7 Dec 2026)
 
 To stay inside the Cloudflare free plan (at most 10 Hyperdrive configs), this step's two Hyperdrive configs were deleted after it was tagged, screenshotted and tested in Claude and ChatGPT. The Worker and sign-in still answer at the live URL, but tools that read the database now fail. The Neon branch and its data are kept: running `npm run db:setup-connector` again in this folder recreates the configs (then put the new ids in `wrangler.jsonc` and redeploy).
+
+## Reflection
+
+**Learned:** Semantic search looks for meaning, not words. And "I don't know" is also a correct answer.
+**Hard:** Choosing the threshold was hard, that is, deciding when to say "I don't know". I made a set of questions and chose the threshold by testing on it.
+**Next on my own:** I will read the pgvector README.

@@ -131,3 +131,9 @@ _To fill in._
 ## ChatGPT test (2 Dec 2026)
 
 Connector *Stockroom 04 Auth* with **OAuth**: I clicked Connect, signed in on the server's own page and pressed Allow (the connector page shows Authorization supported/used: OAuth). Then "Note that Sana at Quetta Mart wants samples" saved a note (`chatgpt-2.png`) and "List my notes" listed my own 4 notes, newest first (`chatgpt.png`). ✅ The consent and settings screens show my email, so I did not keep them in the repo.
+
+## Reflection
+
+**Learned:** Auth is not only sign-in. Every user also has a company and a role, and the data keys are separated by them too.
+**Hard:** The personal company had to be created during sign-up, not in a hook. Creating it in the hook would have broken the OAuth flow.
+**Next on my own:** I will read the organization section of the Better Auth docs.

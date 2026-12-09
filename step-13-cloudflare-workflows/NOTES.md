@@ -82,3 +82,9 @@ Both clients got the same numbers from the same run engine, and neither publishe
 ## What I would do differently next time
 
 _To fill in._
+
+## Reflection
+
+**Learned:** Workflow steps are durable. Retries and waiting for a manager's approval happen without losing anything.
+**Hard:** Remembering the "rules of Workflows" was hard: keep nothing in variables, and keep step names fixed. I kept nothing in variables, kept everything in each step's result, and made the step names fixed.
+**Next on my own:** I will read the Cloudflare Workflows docs.

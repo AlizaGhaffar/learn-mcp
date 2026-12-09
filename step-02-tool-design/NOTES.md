@@ -73,3 +73,9 @@ _To fill in._
 ## ChatGPT test (2 Dec 2026)
 
 Connector *Stockroom 02 Notes*. "Note that Ali at Karachi Foods wants the new price list by Friday. Tag it pricing." → ChatGPT chose `create_note` and filled contact, company, note and tag correctly (`chatgpt.png`). ✅
+
+## Reflection
+
+**Learned:** I used to think a tool's name was just a name. Now I know the name and description are written for the model, and marking delete as destructive matters.
+**Hard:** It was hard to write names and descriptions so that the model picks the right tool. Also, every user's notes were still in one place. I wrote each tool's name and description from the model's point of view, and marked delete as destructive.
+**Next on my own:** I will read about tool annotations in the MCP docs.

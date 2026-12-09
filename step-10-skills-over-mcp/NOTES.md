@@ -126,3 +126,9 @@ Skills over MCP is an **extension, still marked beta**. The `skill://` and `skil
 ## What I would do differently next time
 
 _To fill in._
+
+## Reflection
+
+**Learned:** A skill is a shared instructions file. Each company's own rules go in its playbook.
+**Hard:** A ":" in the description made the YAML fail, so the skill was not served at all. Text written by an admin was also a prompt injection risk.
+**Next on my own:** I will read the official skills docs.

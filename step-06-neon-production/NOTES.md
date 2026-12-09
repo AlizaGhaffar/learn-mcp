@@ -113,3 +113,9 @@ Connector *Stockroom 06 Orders* (OAuth). "Show me my latest 5 orders, then the n
 To stay inside the Cloudflare free plan (at most 10 Hyperdrive configs), this step's Hyperdrive config(s) were deleted after it was tagged, screenshotted and tested in Claude and ChatGPT. The Worker and sign-in still answer at the live URL, but tools that read the database now fail. The Neon branch and its data are kept: running `npm run db:setup-connector` again in this folder recreates the config (then put the new id in `wrangler.jsonc` and redeploy).
 
 The sign-in database `learn-mcp-step-06-auth` was also deleted (7 Dec 2026) to make room for step 14 on the free plan (10 D1 databases). The code, screenshots and the `step-06-done` tag are unchanged.
+
+## Reflection
+
+**Learned:** I learned that RLS "fails closed": if no company is set, no rows come back. That is not a bug, it is protection.
+**Hard:** I hit a WITH CHECK bug. I added a WITH CHECK to the policy too, so that a new row can only belong to the caller's own company.
+**Next on my own:** I will read about row security policies in the PostgreSQL docs.

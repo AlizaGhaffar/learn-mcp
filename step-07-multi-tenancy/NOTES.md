@@ -75,3 +75,9 @@ _To fill in._
 ## Retired from the live server (6 Dec 2026)
 
 To stay inside the Cloudflare free plan (at most 10 Hyperdrive configs), this step's Hyperdrive config(s) were deleted after it was tagged, screenshotted and tested in Claude and ChatGPT. The Worker and sign-in still answer at the live URL, but tools that read the database now fail. The Neon branch and its data are kept: running `npm run db:setup-connector` again in this folder recreates the config (then put the new id in `wrangler.jsonc` and redeploy).
+
+## Reflection
+
+**Learned:** Now I understand what a tenant context is, and the difference between a shared and a dedicated database.
+**Hard:** Setup failed the first time because the enterprise database had not been created yet. I also hit the free plan's limit of 10 Hyperdrive configs. I created the enterprise database first and then ran the setup again.
+**Next on my own:** I will read about the limits in the Cloudflare Hyperdrive docs.

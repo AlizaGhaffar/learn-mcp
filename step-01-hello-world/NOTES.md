@@ -102,3 +102,9 @@ _To fill in._
 ## ChatGPT test (2 Dec 2026)
 
 Connected as the custom connector *Stockroom 01 Hello* (no authentication). "Use the greet tool to greet Ayesha" → ChatGPT called `greet` and answered. Screenshot: `chatgpt.png`. ✅
+
+## Reflection
+
+**Learned:** I understood that an MCP server is a small program whose tools the model uses. On bad input it should not crash; it should give a clear message.
+**Hard:** On Windows my first test timed out, because loading the Worker took about 3 seconds. I did not raise the timeout: test/helpers.ts now loads the Worker up front, so the first test went from about 3 seconds to about 60 ms.
+**Next on my own:** I will read the transport section of the official MCP spec.

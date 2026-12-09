@@ -141,7 +141,7 @@ The prompts, expected first tool, key arguments and screen are in `evals/tool-se
 | --- | --- | --- | --- |
 | Automated | Claude API (MCP connector) | _not run yet_ | |
 | Blind agent (dry run) | Claude Code, Opus 5.5, a separate agent that saw only the tool names, descriptions and schemas (not the expected answers or the repo) and called no tool | 25 / 25 (first-tool choice only; no screens shown, no arguments checked) | Run on 9 Dec 2026. Every prompt picked the expected tool first, including the write tools (I06 to I08, I17, I18, I22, I25). Answers: [evals/manual-agent.txt](evals/manual-agent.txt), graded with `npm run eval:manual -- agent`: [evals/results/manual-agent.md](evals/results/manual-agent.md). Not a substitute for the manual pass in claude.ai and ChatGPT below. |
-| Manual | claude.ai | _not run yet_ | |
+| Manual | claude.ai | 25 / 25 | Details: [evals/results/manual-claude.md](evals/results/manual-claude.md) |
 | Manual | ChatGPT | _not run yet_ | |
 
 ## Setup for a new client company
@@ -211,3 +211,9 @@ Problems on the way: the first live calls failed with SQLSTATE 42P01 (no table) 
 
 - Project defence (milestone 6, capstone): https://youtu.be/jOYzGgIgbHI
 - Demo (Claude and ChatGPT): https://youtu.be/0p7OmhB5Baw
+
+## Reflection
+
+**Learned:** I understood that a tool's answer must say clearly what happened, otherwise Claude guesses.
+**Hard:** The migration went into the wrong database (enterprise) and gave a 42P01 error. A wrong supplier name gave "nothing to reorder". After Submit, Claude did not know the order had been placed. I made the card tell Claude what happened through updateModelContext, added resolveSupplier for supplier names, and added a database allow-list and db:check.
+**Next on my own:** I will read about migrations in the PostgreSQL docs.

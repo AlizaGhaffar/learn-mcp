@@ -56,3 +56,9 @@ https://youtu.be/EMTBJhkvVx8
 ## What I would do differently next time
 
 _To fill in._
+
+## Reflection
+
+**Learned:** Rollback should be practised before it is needed, and the "obvious" target is not always the right one.
+**Hard:** The obvious rollback target turned out to be wrong, because it was from before the secret existed. A real bug in the sign-up helper was also caught along the way.
+**Next on my own:** I will read about versions and rollback in the Wrangler docs.

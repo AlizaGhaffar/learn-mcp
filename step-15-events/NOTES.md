@@ -73,3 +73,9 @@ Company "adeel hussain's company" (I am its admin), signed in with the step 14 a
 ## What I would do differently next time
 
 _To fill in._
+
+## Reflection
+
+**Learned:** Events, like order.created, are delivered by polling.
+**Hard:** D1 had only one signing key, sealed with step 14's secret, so Claude could not connect. I separated the signing key from step 14's secret so that Claude could connect.
+**Next on my own:** I will read about JWT signing keys and key rotation.

@@ -91,3 +91,9 @@ My company "hafsa's company", seeded into `neondb` (184 orders) and embedded wit
 ## What I would do differently next time
 
 _To fill in._
+
+## Reflection
+
+**Learned:** A Durable Object keeps each user's state in one place, and does one thing at a time.
+**Hard:** I split submit into three parts (lock, save, clear) so that a failure does not delete the draft. And errors had to come back as a "result" instead of a crash.
+**Next on my own:** I will read the Cloudflare Durable Objects docs.

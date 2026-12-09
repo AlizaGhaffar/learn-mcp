@@ -63,3 +63,9 @@ Tested on 8 Dec 2026 against the deployed Worker, with the "Stockroom 19" connec
 ## Fix after the live test
 
 The queue consumer matched queue names hard-coded for step 17 (`events-step-17`, `order-imports-dlq-step-17`), so in this step event messages went to the import consumer and were dropped. Now matched by prefix (`src/index.ts`), and the queue tests use this step's names. Found while building step 20.
+
+## Reflection
+
+**Learned:** In the dashboard the model picks the panels that match the question; it does not show the whole dashboard.
+**Hard:** Without the skill, Claude ran the old chart tool instead of the new dashboard. I wrote the tool description and the skill so that Claude picks the new dashboard.
+**Next on my own:** I will reread the principles for writing tool and skill descriptions.

@@ -98,3 +98,9 @@ Expected: 6 rows imported, 4 failed (row 4 no such customer, row 5 no such produ
 ## What I would do differently next time
 
 _To fill in._
+
+## Reflection
+
+**Learned:** A queue message can arrive more than once, so every job must be idempotent.
+**Hard:** Each row had to be idempotent, so it is not written again if it arrives again. I also had to give the reason for each failed row.
+**Next on my own:** I will read about retries and dead-letter queues in the Cloudflare Queues docs.
