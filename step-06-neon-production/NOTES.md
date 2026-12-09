@@ -58,17 +58,19 @@ The matrix finds **nothing** for A→B and B→A.
 
 Each bug is planted inside its test and removed again, and the matrix is clean afterwards.
 
+**Which check catches which bug.** The data matrix catches bug 2 (the write leak) and bug 3 (the broken tool). It can't catch bug 1, because row-level security still hides company B's rows, so the matrix stays green while the code is wrong. That bug is caught by the **query check** (`test-db/query-check.ts`, run by `test-db/query-check.test.ts`): it reads every SQL string in `src/` that touches a business table and fails unless the statement compares `org_id` with a parameter (`org_id = $1`), or, for an `INSERT`, names `org_id` among its columns. It catches the planted `SELECT name FROM customers`, a filter on the wrong column, and an `INSERT` without `org_id`. I also removed `WHERE org_id = $1` from a real query in `src/sales.ts` for a moment: the check failed and named `sales.ts`, then I put it back. It can't see SQL built from pieces at run time, which is why the matrix and RLS stay as the other two guards.
+
 ## How to run
 
 ```powershell
 cd step-06-neon-production
 npm install
-npm test     # 86 tests: 25 Worker + 61 on PGlite (roles, RLS, matrix, planted bugs, new tools)
+npm test     # 90 tests: 25 Worker + 65 on PGlite (roles, RLS, matrix, planted bugs, query check, new tools)
 ```
 
 ## Verified (1 Dec 2026)
 
-`tsc` passes, `npm test` 86/86. Highlights: connector role attributes; 7 forbidden actions (create, alter or drop a table, `TRUNCATE`, read the migration log, read the 1NF table, run the owner's function); no definer functions or views; RLS enabled and forced on all 6 tables; company cleared after `COMMIT`; the matrix both ways; the 3 planted bugs; `list_orders` pages through all 184 orders in 8 pages with no duplicates; filters; a forged cursor is refused; summaries (12 months, total 3,202,740.00, Cooking Oil first); `create_order` copies the price, is all-or-nothing, gives identical not-found messages, and refuses unknown or duplicate products.
+`tsc` passes, `npm test` 90/90 (86 before the query check was added). Highlights: connector role attributes; 7 forbidden actions (create, alter or drop a table, `TRUNCATE`, read the migration log, read the 1NF table, run the owner's function); no definer functions or views; RLS enabled and forced on all 6 tables; company cleared after `COMMIT`; the matrix both ways; the 3 planted bugs; `list_orders` pages through all 184 orders in 8 pages with no duplicates; filters; a forged cursor is refused; summaries (12 months, total 3,202,740.00, Cooking Oil first); `create_order` copies the price, is all-or-nothing, gives identical not-found messages, and refuses unknown or duplicate products.
 
 ## Deployed (1 Dec 2026)
 
