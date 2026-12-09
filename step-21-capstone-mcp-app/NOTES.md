@@ -140,6 +140,7 @@ The prompts, expected first tool, key arguments and screen are in `evals/tool-se
 | Run | Client | Result | Notes |
 | --- | --- | --- | --- |
 | Automated | Claude API (MCP connector) | _not run yet_ | |
+| Blind agent (dry run) | Claude Code, Opus 5.5, a separate agent that saw only the tool names, descriptions and schemas (not the expected answers or the repo) and called no tool | 25 / 25 (first-tool choice only; no screens shown, no arguments checked) | Run on 9 Dec 2026. Every prompt picked the expected tool first, including the write tools (I06 to I08, I17, I18, I22, I25). Answers: [evals/manual-agent.txt](evals/manual-agent.txt), graded with `npm run eval:manual -- agent`: [evals/results/manual-agent.md](evals/results/manual-agent.md). Not a substitute for the manual pass in claude.ai and ChatGPT below. |
 | Manual | claude.ai | _not run yet_ | |
 | Manual | ChatGPT | _not run yet_ | |
 

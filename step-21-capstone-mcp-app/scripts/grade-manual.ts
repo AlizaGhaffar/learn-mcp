@@ -4,6 +4,7 @@
  *
  *   npm run eval:manual            -> claude.ai   (evals/manual-claude.txt)
  *   npm run eval:manual -- chatgpt -> ChatGPT     (evals/manual-chatgpt.txt)
+ *   npm run eval:manual -- agent   -> a blind dry run by a separate agent (evals/manual-agent.txt)
  *
  * First run: creates the answer file with all 25 prompts. Fill in the first tool after each "=",
  * then run again: it grades, writes evals/results/manual-<client>.md and updates the row in NOTES.md.
@@ -13,8 +14,12 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { type EvalSet, type Graded, grade, passed, resultsTable } from "../evals/grade.ts";
 
-const client = (process.argv[2] ?? "claude").toLowerCase() === "chatgpt" ? "chatgpt" : "claude";
-const label = client === "chatgpt" ? "ChatGPT" : "claude.ai";
+// claude.ai and ChatGPT are typed in by hand; "agent" is a blind dry run by a separate Claude Code
+// agent that saw only the tool descriptions, never the expected answers.
+const labels = { claude: "claude.ai", chatgpt: "ChatGPT", agent: "Claude Code blind agent (dry run)" } as const;
+const arg = (process.argv[2] ?? "claude").toLowerCase();
+const client: keyof typeof labels = arg === "chatgpt" || arg === "agent" ? arg : "claude";
+const label = labels[client];
 const answers = `evals/manual-${client}.txt`;
 const set = JSON.parse(readFileSync("evals/tool-selection.json", "utf8")) as EvalSet;
 
