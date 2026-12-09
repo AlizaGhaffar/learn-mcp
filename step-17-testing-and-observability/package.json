@@ -17,6 +17,7 @@
     "eval:retrieval": "tsx scripts/eval-retrieval.ts",
     "embed": "tsx scripts/embed.ts",
     "build:widgets": "node scripts/build-widgets.mjs",
+    "check:architecture": "bash scripts/check-architecture.sh",
     "pretest": "npm run build:widgets",
     "predeploy": "npm run build:widgets",
     "evals": "tsx scripts/run-evals.ts"

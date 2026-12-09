@@ -50,6 +50,19 @@ Like steps 14 to 16: the `step-13` Neon branch (no new branch: all 10 free branc
 - **Logs** ([logs.png](logs.png)): a live `"audit": "tool_call"` line in Workers Observability for a `search_sales_policy` call, with the tool, the user, the company, the role, the request id and the argument *names* (`question`), and no values.
 - **Automated evals** (`npm run evals`): not run, because they need paid Claude API credits. The script, the grader and its tests are in place.
 
+## Architecture check
+
+[ARCHITECTURE.md](ARCHITECTURE.md) lists eight boundaries (A1 to A8), proposed from what the code does today: only `src/postgres.ts` imports the database driver, only the entry points get a connection, only `forTenant` opens a transaction and calls `set_config`, only the tenant helpers build `org:` names, only `src/user-state.ts` names Durable Objects, only the auth, sign-in and confirmation code read secrets, no tool input has an `orgId` or `userId` field, and widgets never import server code. `scripts/check-architecture.sh` (`npm run check:architecture`) searches `src/` and `widgets/` for each rule, and runs in CI before the type-check (`.github/workflows/step-17-tests.yml`). It fails, rather than passes, when a folder is missing or a search errors.
+
+On the code as it is, it passes. Then, on purpose and without committing, I added `import pg from "pg";` to the top of `src/sales.ts` (a tool module). The check printed:
+
+```
+FAIL A1 (only the connection module imports the database driver): src/sales.ts:1: import pg from "pg";
+Architecture check FAILED. Fix the code, or change the rule in ARCHITECTURE.md first, in its own commit.
+```
+
+and exited with 1, so CI would block the change even though every test still passes. I removed the line and it passed again. What it can't catch (a text search, so dynamic imports, names joined from strings, and logic errors inside the allowed files) is listed in ARCHITECTURE.md.
+
 ## What I would do differently next time
 
 _To fill in._

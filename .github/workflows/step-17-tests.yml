@@ -29,6 +29,8 @@ jobs:
           cache: npm
           cache-dependency-path: step-17-testing-and-observability/package-lock.json
       - run: npm ci
+      - name: Architecture check (ARCHITECTURE.md rules)
+        run: npm run check:architecture
       - name: Type-check
         run: npm run typecheck
       - name: Cross-tenant isolation suite
