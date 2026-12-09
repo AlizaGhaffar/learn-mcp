@@ -1,0 +1,78 @@
+# Manual eval answers for claude.ai. One NEW chat per prompt.
+# After each '=' write the FIRST Stockroom tool the model called (a short unique part is enough, e.g. dash, reorder, view).
+# Write 'none' if it answered without a tool. Then run the same command again to grade.
+
+# I01 (staff): What's running low in the stockroom?
+I01 = 
+
+# I02 (staff): Show me all our stock.
+I02 = 
+
+# I03 (staff): How many A4 reams do we have left?
+I03 = 
+
+# I04 (staff): Tell me everything about SKU TNR-HP-85A, including recent movements.
+I04 = 
+
+# I05 (staff): Who supplies us, and how long do they take to deliver?
+I05 = 
+
+# I06 (staff): We just sold 12 boxes of blue pens, PEN-BL-50.
+I06 = 
+
+# I07 (staff): I counted the shelf: there are exactly 37 A5 notebooks (NTB-A5-200).
+I07 = 
+
+# I08 (staff): Two HP 85A toners arrived damaged, write them off.
+I08 = 
+
+# I09 (staff): What should I reorder from Karachi Paper Co.? Give me a form to pick quantities.
+I09 = 
+
+# I10 (staff): Help me reorder whatever is low.
+I10 = 
+
+# I11 (staff): Add 100 reams of PPR-A4-80 to my purchase order.
+I11 = 
+
+# I12 (staff): What's in my purchase-order draft right now?
+I12 = 
+
+# I13 (staff): Throw away my draft order, I'll start again.
+I13 = 
+
+# I14 (staff): My draft is ready. Submit it.
+I14 = 
+
+# I15 (manager): Which purchase orders are still open?
+I15 = 
+
+# I16 (manager): Show me PO-12 and where it is.
+I16 = 
+
+# I17 (manager): Approve PO-12.
+I17 = 
+
+# I18 (manager): Cancel PO-9, the supplier can't deliver this month.
+I18 = 
+
+# I19 (staff): The delivery for PO-4 arrived, everything was there.
+I19 = 
+
+# I20 (manager): Give me a dashboard of the stockroom: value, low stock and open orders.
+I20 = 
+
+# I21 (manager): Which products sold the most this month, and what is our stock worth per supplier? Show it visually.
+I21 = 
+
+# I22 (manager): Raise our approval limit to 75,000 rupees.
+I22 = 
+
+# I23 (manager): What currency and approval limit are we using?
+I23 = 
+
+# I24 (manager): Which plan are we on and how much have we used this month?
+I24 = 
+
+# I25 (manager): We need purchase orders. Upgrade us to the Team plan.
+I25 = 

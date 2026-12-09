@@ -17,7 +17,8 @@
     "db:seed": "node scripts/migrate.ts seed",
     "db:auth:staging": "wrangler d1 migrations apply learn-mcp-step-18-staging-auth --remote --env staging",
     "evals": "tsx scripts/run-evals.ts",
-    "db:check": "node scripts/migrate.ts check"
+    "db:check": "node scripts/migrate.ts check",
+    "eval:manual": "node scripts/grade-manual.ts"
   },
   "dependencies": {
     "@better-auth/cimd": "1.7.29",

@@ -208,5 +208,5 @@ Problems on the way: the first live calls failed with SQLSTATE 42P01 (no table) 
 
 ## Videos
 
-- Project defence: _to record_
-- Demo (3 minutes): _to record_
+- Project defence (milestone 6, capstone): https://youtu.be/jOYzGgIgbHI
+- Demo (Claude and ChatGPT): https://youtu.be/0p7OmhB5Baw
